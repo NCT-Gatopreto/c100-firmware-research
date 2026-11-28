@@ -752,6 +752,86 @@ C100 II **não é destravável por firmware** por nenhum caminho identificado �
 constante (§14), gate (§16) ou PROP/VdProc (§17). O teto de 59.94P é imposto
 pela ausência de um modo de scan de alta taxa, não por uma trava removível.
 
+### 18. Caminho de RAW (ângulo "Magic Lantern") — existe, mas é one-shot (foto)
+
+Investigação do ângulo estilo-ML: existe um stream de raw Bayer bufferizado e
+desviável? Scripts: [`scripts/search_raw.py`](scripts/search_raw.py),
+[`scripts/ExtractRaw.java`](scripts/ExtractRaw.java).
+
+**18.1 — Existe sim um caminho de raw Bayer.** Strings/funções:
+`SSRAW_RGGB14P` (RGGB 14-bit empacotado), `BAYER_UV`, `raw 14u`,
+`DoOneshotCaptureRawData`, `GetImgRawDataAdd`, `AttachImgRawData`,
+`GetFactoryRawSizeH/V`, `GetSensorDataAddress`. E um buffer com endereço + H + V:
+`FUN_fc5508d8` lê de uma struct em RAM `{Raw Add, Raw H size, Raw V size}`.
+Um mecanismo de gravação existe: `RAW Request → RawDataWriteReq → RAW Save Proc
+→ RAW Addr 0x%08lX Size 0x%04lX` (`FUN_fc082dbc`). São **os mesmos blocos que o
+ML usa** (buffer raw + pega-endereço + grava-no-cartão).
+
+**18.2 — MAS é o caminho de captura de FOTO (one-shot), não vídeo contínuo.**
+`FUN_fc082dbc` é uma sequência "TestRec" de **still**: `Capture QScale/QTable`
+(JPEG), `GetCurrentStillEvData/YsData`, `Capture Request`, e um `while(true)` que
+faz **polling de UMA captura** até terminar — não um loop por-quadro. `DoOneshot`
+confirma: captura de quadro único. O caminho DCCD lê `RAW_WIDTH`/`RAW_HEIGHT` de
+propriedade.
+
+**18.3 — Por que isso difere do ML em DSLR (o ponto decisivo).** Nas DSLRs o ML
+grava RAW de vídeo porque o **LiveView já produz um stream raw CONTÍNUO** a
+~24-30 fps (é assim que o vídeo/LiveView funciona); o ML só intercepta esse stream
+já contínuo. Na C100 II o stream **contínuo** é o do HD CMOS PRO **já processado**
+(debayer + combinação 4→1 para HD) — **não** é raw de alta-res. O raw de resolução
+cheia existe **só como foto one-shot**. Ou seja, **não há um stream de raw
+contínuo de alta-res para interceptar** — só um raw de um quadro.
+
+**18.4 — Veredito do ângulo RAW.** Os building blocks do ML existem (buffer raw
+14-bit, endereço, save), então um "RAW still → DNG" seria concebível (uma FOTO).
+Mas RAW de **vídeo** em alta-res esbarra em: (a) não existe modo de leitura
+contínua de raw full-res (o contínuo é HD processado); (b) a taxa de dados de raw
+full-res 14-bit a 24 fps (centenas de MB/s) excede cartão SD e provavelmente o
+barramento acessível — a razão de o C300 II precisar de silício novo + CFast.
+Então o ângulo ML de "destravar raw de vídeo" **não é viável** aqui, agora com
+evidência (não só arquitetura): o que falta não é um flag, é um **modo de leitura
+contínua de raw** que o hardware deste corpo não oferece.
+
+**18.5 — Sub-ângulo RAW still / DNG (investigado).** O raw one-shot existe, mas:
+- É uma ferramenta de **FÁBRICA / ajuste (FA)**: `Omar_FaTestRec`, `Marius_FaTestRec`
+  ("Fa" = Factory Adjustment), `ExecuteTestRecSequence`, `FA StillRec`,
+  `Oneshot WB` (white balance de calibração), `DCCDCRAW`. Serve para mapear pixel
+  defeituoso e calibrar o sensor, acionado por comandos de serviço/debug — **não
+  por UI de usuário**.
+- **Não há escritor de DNG/TIFF** no firmware (nenhuma extensão `.dng/.tif/.raw`);
+  o "RAW Save" despeja o raw num **buffer interno (DCCD)** com endereço + H + V
+  (`FUN_fc07867e` lê `{addr, H, V}` em runtime), não num arquivo padrão.
+- A resolução é a **leitura cheia do sensor** (valores runtime), i.e., o raw
+  nativo ~Super35 14-bit — genuinamente atraente como FOTO.
+- Existe maquinaria de still ao usuário (`StillRecordable`, `ExecuteStillRec`),
+  mas o caminho de arquivo é **JPEG** (`Execute TestRecJPG`, QScale/QTable), não
+  raw; e a exposição real disso no C100 II é incerta (possível resíduo compartilhado).
+
+**18.6 — CONFIRMADO: a foto JPG do usuário usa o pipeline HD, não o raw.**
+Script: [`scripts/ExtractStill2.java`](scripts/ExtractStill2.java). O handler da
+foto do usuário é `FUN_fc0b27ee` (imprime `[ui] *** Still Capture Request ***`).
+Ele chama **`FUN_fc0e8e30`**, que é um dos chamadores de **`FUN_fc0e74f2`** — o
+**mesmo caminho de pipeline/encode da gravação de vídeo** (itens 11–12). Ou seja,
+a foto é um **quadro do pipeline HD 1080 já processado**, codificado como JPEG —
+**não** toca o caminho de raw de fábrica (DCCD). Por isso a foto é 1080 (~2 MP):
+se viesse da leitura cheia do sensor seria ~8 MP. O `testStillRec` (raw) é só um
+**comando de debug** (registrado em `FUN_fc097382` junto de `memmap`, `fread`,
+`fatestwrite`…), não a foto do usuário.
+
+Conclusão: **readaptar a função de foto JPG NÃO entrega DNG de alta-res** — a
+entrada dela é 1080 processado; não há dado de alta resolução nem Bayer passando
+por ela. Reformatar a saída daria um "DNG" de 1080 processado (inútil). A
+plumbing de salvar-arquivo-no-cartão dela é reusável, mas o dado de alta-res vem
+do caminho DCCD/fábrica, separado.
+
+**Veredito do DNG:** o dado existe e é alcançável (raw 14-bit full-res num buffer
++ GetImgRawDataAdd), mas extrair um DNG exigiria firmware customizado que: aciona
+a captura FA, lê o buffer, **escreve o container DNG por conta própria** (o
+firmware não tem esse writer) e salva no cartão. É um projeto de desenvolvimento
+estilo-ML (do zero, em DryOS), não um flag — e entrega uma **foto**, não vídeo.
+Mais plausível que os eixos de vídeo (o raw de um quadro realmente existe no
+buffer), porém é engenharia nova + risco de brick, sujeito à regra do projeto.
+
 ## Nota de escopo: 4K e 4:2:2 (viabilidade)
 
 Pergunta adicional do dono do projeto: o sensor é Super35 ~4K mas a câmera
