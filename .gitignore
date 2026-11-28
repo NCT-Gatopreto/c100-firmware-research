@@ -1,0 +1,17 @@
+# Firmware oficial da Canon e qualquer derivado dele NUNCA devem ser
+# versionados ou publicados - apenas ferramentas e documentação de achados.
+firmware/*.FIM
+firmware/*.FIR
+firmware/*_decrypted.bin
+firmware/*decrypted*
+firmware/*.bin
+!firmware/.gitkeep
+
+# Projetos Ghidra (binários grandes, específicos de máquina)
+*.gpr
+*.rep/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
