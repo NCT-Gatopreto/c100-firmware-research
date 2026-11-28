@@ -1,0 +1,5 @@
+# PDFs e outros binarios: sem conversao de fim de linha (evita corrupcao)
+*.pdf binary
+*.png binary
+*.jpg binary
+*.bin binary
