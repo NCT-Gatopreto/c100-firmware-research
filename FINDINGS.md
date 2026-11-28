@@ -832,6 +832,64 @@ estilo-ML (do zero, em DryOS), não um flag — e entrega uma **foto**, não ví
 Mais plausível que os eixos de vídeo (o raw de um quadro realmente existe no
 buffer), porém é engenharia nova + risco de brick, sujeito à regra do projeto.
 
+### 19. Cruzamento C100 Mark II x C300 Mark II (firmware VLB4) — confirma a parede de hardware
+
+Para investigar 4K/4:2:2/120p, cruzamos com o firmware do C300 Mark II (VLB4.FIM,
+v1.1.3.1). Scripts: [`scripts/probe_fw.py`](scripts/probe_fw.py),
+[`scripts/ExtractC300SF.java`](scripts/ExtractC300SF.java). O firmware do C300 II
+e o descriptografado NAO sao versionados (pasta separada, fora do repo).
+
+**19.1 — Mesma cripto.** Magic `VLBX` (vs `VKIX`), mas o mesmo XOR de chave
+repetida 0x1040 (teste de periodo = 7,65% de bytes zero vs ~0,4% de ruido).
+Descriptografado (confianca 21,8%), base **0xFC000000** (vetor de reset -> 0xfc000028).
+
+**19.2 — Tabelas de formato: tudo que falta na C100 II esta explicito no C300 II.**
+
+| | C100 Mark II (VKI7) | C300 Mark II (VLB4) |
+|---|---|---|
+| Processador | DIGIC DV 4 (unico) | DIGIC DV 5 (duplo) |
+| Resolucao de gravacao | 1920x1080 / 720 | 1920x1080, 2048x1080 (2K), **3840x2160 (4K)** |
+| Chroma interno | 4:2:0 | **4:2:2 (YCC422)** |
+| Codec | H.264 MP4/AVCHD | **XF-AVC / MXF** (All-I e LongGOP) |
+| Saida monitor | HDMI 1080 4:2:2 8-bit | **SDI RGB444 12-bit** + HDMI |
+| Midia | SD | SD **+ CFast** |
+| S&F / HFR | menu limitado (capta ate 59.94) | **"S&F Frame Rate" + HFR, ate ~120** |
+
+Strings de formato do C300 II sao explicitas, ex.:
+`3840x2160 29.97p YCC422/8bit All-I SDCard/CFast`.
+
+**19.3 — Confirmacao ao nivel de codigo (120p no C300 II).** `FUN_fc29886c`
+(dump dos parametros de gravacao) lista cada campo com seu maximo: RecMode (max
+10), SlowFastRec (max 1), e um campo `puVar1[5]` com **max = 0x78 = 120** (logo
+apos SlowFastRec = a taxa S&F). Ou seja, o C300 II tem um **campo de framerate S&F
+com teto 120 na propria struct de gravacao** — exposto e usado. A C100 II nao tem
+esse campo: capa em 59.94 (menu) e nao tem modo de scan 120 (itens 14, 17).
+
+**19.4 — Veredito do cruzamento.** O C300 II prova que **4K, 4:2:2 interno e 120p
+S&F sao capacidades reais, enumeradas e respaldadas por hardware** (DIGIC DV 5
+duplo + sensor proprio + banda de CFast). A C100 II nao tem nem as entradas de
+tabela nem o hardware. Portanto o cruzamento **confirma, com evidencia lado a
+lado, que a diferenca e de hardware/pipeline, nao um flag de software** — nao ha
+como portar esses modos para a C100 II so por firmware. Isso valida (agora
+empiricamente, com o firmware do modelo superior) os vereditos dos itens 9-18.
+
+**19.5 — Diff aprofundado: a struct de formato do C300 II e tridimensional.**
+O resolvedor `FUN_fc26a70a` (C300 II) decodifica a config de gravacao como
+campos independentes:
+- **Resolucao** (campo +0x14, switch): 0=1920x1080, 1=**4096x2160** (4K DCI),
+  2=2048x1080 (2K), 3=**3840x2160** (4K UHD), 4=1280x720.
+- **Chroma** (campo +0x18): 4 opcoes (4:2:0 / 4:2:2 / 4:4:4 / RGB).
+- **Profundidade** (campo +0x1c): 8 / **10-bit** / **12-bit**.
+
+Ou seja, no C300 II resolucao x chroma x profundidade sao **eixos selecionaveis
+independentes** (ate 12 bits). Na C100 II o formato e uma lista plana de modos
+1080/720 e o descritor de codec do TRIC_ENC e **constante (`0x0400`, 4:2:0 8-bit)**
+- sem campo de chroma nem de depth (itens 9.2, 11). Essa e a diferenca estrutural
+exata: o C100 II nao tem a maquinaria de formato multi-dimensional, porque o
+pipeline dele (HD CMOS PRO + DIGIC DV 4) so entrega 1080 4:2:0 8-bit. Confirma,
+no nivel de struct/codigo, que 4K/4:2:2/10-12bit sao do hardware do C300 II, nao
+portaveis por firmware.
+
 ## Nota de escopo: 4K e 4:2:2 (viabilidade)
 
 Pergunta adicional do dono do projeto: o sensor é Super35 ~4K mas a câmera
