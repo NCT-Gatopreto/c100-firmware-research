@@ -11,7 +11,7 @@ do projeto Magic Lantern (Canon DSLR) e de projetos recentes documentados
 publicamente em câmeras Sony (ex: "Arcane Lantern" na FX3, `sony-fx3-fx6-lab`
 no GitHub).
 
-## Status: investigação inicial da criptografia — CONCLUÍDA
+## Status: criptografia quebrada + endereço-base resolvido + struct de bitrate mapeada — EM ANDAMENTO
 
 ## Linha do tempo de achados
 
@@ -154,28 +154,630 @@ formato diferente no slot SUB. Outras strings relevantes encontradas
 - `<media>%d:SDCard A` / `<media>%d:SDCard B` (0x00093d18, 0x00094064)
 - `CHG SLOT [0x%x] %d[ms]` (0x000380a4)
 
+### 7. Endereço-base RESOLVIDO + mecanismo de referência corrigido + struct de bitrate mapeada (sessão local, Capstone + scripts Python)
+
+Esta etapa rodou numa **sessão local** (Windows, Python 3.13 + Capstone 5.0.7
++ numpy), com o `VKI7_decrypted.bin` em disco. Scripts novos em `scripts/`.
+
+**7.1 — Endereço-base de carregamento CONFIRMADO: `0xFC000000`.**
+Em vez de procurar ponteiro solto só para as strings-alvo (que havia falhado),
+coletei TODAS as palavras LE de 32 bits 4-alinhadas do binário e testei bases
+candidatas, contando quantas caem exatamente no início de uma string ASCII:
+
+| Base candidata | Palavras no range | Caem em início de string |
+|---|---|---|
+| **0xFC000000** | 217.491 | **22.125** |
+| 0x00000000 | 3.266.000 | 8.009 |
+| 0xFF000000 | 2.715.143 | 2.460 |
+| 0xFC020000 | 209.487 | 1.855 |
+| (demais) | — | < 900 |
+
+22.125 ponteiros de pool apontando para início de string com base
+`0xFC000000` (vs. ruído de centenas nas outras) resolve de forma definitiva
+a hipótese que estava "não confirmada" no item 6. Flash/ROM XIP em
+`0xFC000000`. Script: [`scripts/resolve_base.py`](scripts/resolve_base.py).
+
+**7.2 — Correção importante do item 6: o firmware NÃO usa MOVW/MOVT para
+montar ponteiros; usa pools literais + ADR.**
+Uma varredura no binário inteiro encontrou apenas ~110 pares MOVW/MOVT
+adjacentes (pouquíssimo para 40 MB de código ARM). O toolchain da Canon
+monta ponteiros de duas formas:
+- **Pool literal** (`LDR Rd,[PC,#imm]` carregando uma palavra absoluta de
+  32 bits) — 69.173 offsets distintos são alvo de algum ponteiro absoluto.
+- **ADR / ADDW / SUBW** (endereço PC-relativo calculado, sem ponteiro
+  armazenado) — usado para strings próximas ao código que as referencia.
+
+Era por isso que a busca por "ponteiro direto de 4 bytes" do item 6 não
+achava as strings `RECORDER_RECSLOT_*`: elas são referenciadas por **ADR**,
+não por ponteiro em pool. (A hipótese MOVW/MOVT do item 6 estava errada.)
+
+**7.3 — XREFS das strings-alvo encontrados (via scan de ADR).**
+Script: [`scripts/adr_scan.py`](scripts/adr_scan.py).
+
+| String | file_off | runtime | XREF (ADR) em file_off |
+|---|---|---|---|
+| `...MAIN].number`  | 0xbe4fc | 0xfc0be4fc | 0xbe3d8 (`adr r0`) |
+| `...MAIN].bitrate` | 0xbe5ec | 0xfc0be5ec | 0xbe3fa (`adr r0`) |
+| `...SUB].number`   | 0xbe628 | 0xfc0be628 | 0xbe402 (`adr r0`) |
+| `...SUB].bitrate`  | 0xbe718 | 0xfc0be718 | 0xbe422 (`adr r0`) |
+| `GetHdmiOutputFormat=0x%x` | 0xb1314 | 0xfc0b1314 | 0xb11c8 (`adr r3`) |
+| `HdmiConnectStatus=0x%x`   | 0xb134c | 0xfc0b134c | 0xb1218 (`adr r3`) |
+
+Todas as strings `RECORDER_RECSLOT_*` são referenciadas por ADRs agrupados
+em `0xbe3d8`–`0xbe422` — ou seja, uma **única rotina de dump** logo antes
+do bloco de strings.
+
+**7.4 — LAYOUT DA STRUCT `RecorderMovieMedia` DESCOBERTO (achado-chave p/ o objetivo).**
+Desmontando a rotina de dump (`0xbe3c4`–`0xbe424`, Thumb-2), ela imprime
+cada campo lendo offsets fixos a partir do ponteiro-base da struct (em `r4`):
+
+```
+0xbe3d8: adr r0 -> "...MAIN].number"      ; ldr r1,[r4]        campo @ +0x00
+0xbe3e0: ldr r1,[r4,#4]    -> type         @ +0x04
+0xbe3e8: ldr r1,[r4,#8]    -> relay         @ +0x08
+0xbe3f0: ldr r1,[r4,#0xc]  -> rec_switch    @ +0x0c
+0xbe3f8: ldr r1,[r4,#0x10] -> MAIN.bitrate  @ +0x10   <===
+0xbe400: ldr r1,[r4,#0x14] -> SUB.number    @ +0x14
+0xbe408: ldr r1,[r4,#0x18] -> SUB.type      @ +0x18
+0xbe410: ldr r1,[r4,#0x1c] -> SUB.relay     @ +0x1c
+0xbe418: ldr r1,[r4,#0x20] -> SUB.rec_switch@ +0x20
+0xbe420: ldr r1,[r4,#0x24] -> SUB.bitrate   @ +0x24   <===
+```
+
+Cada chamada `bl 0x1f9a14` é a função de log/printf (fmt em r0, valor em r1).
+
+**Layout confirmado:** `RecorderMovieMedia` é um array de 2 entradas
+(MAIN, SUB). Cada entrada tem 5 campos de 4 bytes, **stride de 0x14 (20)
+bytes** por slot:
+
+```
+struct RecorderMovieMediaEntry {   // 0x14 bytes
+    s32 number;      // +0x00
+    s32 type;        // +0x04
+    s32 relay;       // +0x08
+    s32 rec_switch;  // +0x0c
+    s32 bitrate;     // +0x10
+};
+RecorderMovieMediaEntry RecorderMovieMedia[2];  // [0]=MAIN, [1]=SUB
+// MAIN.bitrate -> base + 0x10 ; SUB.bitrate -> base + 0x24
+```
+
+**7.5 — Ponteiro-base da struct e acessores candidatos.**
+A struct vive em RAM, referenciada pelo global **`0x008f3464`** (fora da
+faixa de flash `0xFC000000`+ → é endereço de RAM/BSS do DryOS, preenchido
+em runtime). Esse global é referenciado por pool em **3 locais**:
+
+| pool @file_off | função (início aprox.) | papel |
+|---|---|---|
+| 0xbe4d0 | ~0xbe3xx | rotina de **dump/log** (analisada acima) |
+| 0xbc598 | ~0xbc4d0 | **candidata** a acessor (não confirmada) |
+| 0xbdd98 | ~0xbdc3e | **candidata** a acessor (não confirmada) |
+
+As duas funções em `0xbc4d0` e `0xbdc3e` ainda **não foram confirmadas**
+como leitoras/escritoras do campo `bitrate` — o sweep linear do Capstone
+desalinha em cima dos pools literais interligados, e confirmar isso exige
+rastreio de fluxo de dados (decompilador). Ficam como as primeiras pistas
+a abrir no Ghidra. Script: [`scripts/find_global_refs.py`](scripts/find_global_refs.py).
+
+### 8. Ghidra instalado + auto-análise + decompilação dos acessores (sessão local)
+
+**8.1 — Toolchain.** Ghidra **12.2** instalado em `C:\Tools\ghidra_12.2_PUBLIC`
+(exige JDK 25+, não 21 — instalado Microsoft OpenJDK 25 e registrado via
+`LaunchSupport`). Projeto headless em `C:\Projetos-Claude\c100\ghidra_proj`
+(fora do repo). Import: `VKI7_decrypted.bin` como `ARM:LE:32:Cortex`, base
+`0xFC000000`. **Auto-análise concluída em ~203 s** (import succeeded) — a
+disassembly ARM/Thumb coerente em toda a imagem reconfirma a base `0xFC000000`.
+Scripts headless: [`scripts/ExtractBitrate.java`](scripts/ExtractBitrate.java),
+[`scripts/ExtractBitrate2.java`](scripts/ExtractBitrate2.java).
+
+**8.2 — Struct de dump CONFIRMADA no decompilador** (`FUN_fc0be3c4`):
+lê 11 campos de 4 bytes a partir do base em `r4` (`r4-0x88` … `r4-0x64`),
+cada um impresso por `FUN_fc1f9a14(fmt, valor)` (a função de log/printf), na
+ordem exata number/type/relay/rec_switch/bitrate × {MAIN, SUB}. Confirma o
+layout do item 7.4. O base é `_DAT_fc0be4d0` = **0x008f3464**; logo acima da
+struct há ainda `RecorderMountFirstTimeFlag` (`[-2]`) e `MediaFunc_DebugFlag`
+(`[-1]`).
+
+**8.3 — As "candidatas" do item 7.5 são as rotinas de MONTAGEM de mídia.**
+- `FUN_fc0bc4d0` (`0xFC0BC4D0`) → `media_func_mount...` (strings `FAT_MOUNT_CMD`,
+  `media_func_mount_*`, `DCF Quick Scan`, `Set Hidden Area`).
+- `FUN_fc0bbf7a` (`0xFC0BBF7A`, chamada por `FUN_fc0bc4d0`) → ininit/`h2v`.
+
+Ambas são indexadas por **slot/mídia = `*(param_2+4)`**, e o firmware aceita
+**slots 0, 1 e 2** (`if (2 < *(param_2+4)) erro "illegal param"`) — ou seja, a
+estrutura interna prevê **até 3 mídias**, não só MAIN/SUB. Elas escrevem, por
+slot, um valor de **16 bits** no array `DAT_fc0bc598` (=0x008f3464):
+`*(base + slot*2 + 4) = uVar2`.
+
+**8.4 — O GATE de capacidade por tipo de mídia (achado central).**
+O valor de 16 bits vem com uma trava:
+```c
+flags = FUN_fc0d4456(media);          // tabela de flags por tipo de midia
+if (flags << 0x15 < 0)                 // testa bit 10 das flags
+    uVar2 = 0xffff;                    // -> valor "invalido/sem limite"
+else
+    uVar2 = FUN_fc14ac06(media);       // -> valor real (16 bits)
+```
+- `FUN_fc0d4456(m)` = `return *(DAT_fc0d4578 + 0x28 + m*4)` para `m < 10`:
+  uma **tabela de capacidades de 10 entradas** (uma por tipo de mídia),
+  cada entrada um word de flags. Vários ramos testam bits dela
+  (`<<0x15`=bit10, `<<0x1b`=bit4, `<<0x17`=bit8, `<<0x1d`=bit2…).
+- `FUN_fc14ac06(m)` = gated por outra tabela por mídia (`DAT_fc14aebc[m]`,
+  checagem de sinal), computa via `FUN_fc14c24e`+`FUN_fc1473ca` e retorna
+  um valor de 16 bits (`& 0xffff`), senão `0xffff`.
+
+**Interpretação (com cautela):** o valor de 16 bits por slot computado aqui
+tem forte cara de **classe/velocidade da mídia** (capacidade do cartão lida na
+montagem), **não** necessariamente o bitrate de gravação em si — que é o campo
+`bitrate` de 4 bytes da struct RecorderMovieMedia. Os dois são relacionados
+(a capacidade da mídia provavelmente limita o bitrate permitido por slot),
+mas **ainda não confirmei** o ponto exato onde o bitrate de gravação é
+escolhido/validado. O fato relevante para o objetivo é que **a decisão é
+gated por tabelas indexadas por tipo de mídia** (`DAT_fc0d4578+0x28` e
+`DAT_fc14aebc`), não por um valor fixo por modelo de câmera — isso aponta
+para onde uma eventual mudança teria efeito.
+
+**8.5 — Globais resolvidos** (valores dos ponteiros nos pools):
+
+| global (pool) | valor | provável papel |
+|---|---|---|
+| `DAT_fc0bc598` | 0x008f3464 | base da struct/array por slot (RecorderMovieMedia) |
+| `DAT_fc0bc590` | 0x009b32f4 | array de controle de mídia (indexado slot*0xc) |
+| `DAT_fc0bcb8c` | 0x009b31f4 | array de flags de erro por slot |
+| `DAT_fc0bcbdc` | 0x008f3458 | base-0xc (mesma região da struct) |
+| `DAT_fc0bc694` | 0x00989680 | constante = 10.000.000 (timeout/clock) |
+| `DAT_fc0bcbbc` | 0x0004b400 | constante = 308.224 |
+
 ## Próximos passos
 
-1. **Resolver o endereço-base de carregamento de forma confiável** —
-   precisa de Ghidra (auto-análise completa) ou de um script que
-   rastreie pares MOVW/MOVT, já que a tentativa simples por ponteiro
-   solto não encontrou nada.
-2. Com o endereço-base resolvido, encontrar os xrefs reais das strings
-   `RECORDER_RECSLOT_*` listadas acima — isso leva à função que lê/
-   escreve o campo `bitrate` de cada slot.
-3. A partir dessa função, mapear: de onde vem o valor do bitrate (é
-   fixo/hardcoded? vem de uma tabela indexada por modelo de câmera?
-   existe alguma checagem que distingue C100 II de C200/C300 na mesma
-   geração DIGIC DV?).
-4. Investigar a função por trás de `GetHdmiOutputFormat`/
-   `HdmiConnectStatus` para confirmar de fato quais formatos a saída
-   HDMI entrega (questão em aberto desde o início do projeto).
-5. Documentar achados incrementalmente neste arquivo.
+1. **Fechar a cadeia do bitrate de gravação** (no Ghidra GUI, projeto já
+   pronto): seguir os xrefs do campo `.bitrate` (4 bytes, struct +0x10/+0x24)
+   e das strings `VideoBitrate` (0x412fc/0x4aa44) e `recdp codec` (0x93c74)
+   até a função que **define/valida** o bitrate por slot, e ver como ela usa
+   as tabelas de capacidade do item 8.4.
+2. **Mapear as tabelas de capacidade por tipo de mídia** `DAT_fc0d4578+0x28`
+   (flags, 10 entradas) e `DAT_fc14aebc` — descobrir o significado dos bits
+   (especialmente o bit 10 testado por `<<0x15`, que decide valor real vs
+   0xffff) e se há diferença de tratamento entre SD slot A/B.
+3. Investigar `GetHdmiOutputFormat`/`HdmiConnectStatus` (xrefs ADR em
+   `0xFC0B11C8`/`0xFC0B1218`) para confirmar os formatos da saída HDMI.
+4. Só então avaliar (ainda **sem** tocar na câmera) se há um ponto de
+   patch viável e de baixo risco.
 
-**Nota prática:** a etapa 1 em diante é bem mais rápida com Ghidra rodando
-localmente (auto-análise resolve xrefs e MOVW/MOVT automaticamente em
-minutos). Vale priorizar continuar isso numa sessão do Claude Code no seu
-computador, com Ghidra instalado, usando este mesmo repositório clonado.
+**Nota prática:** a base, o layout da struct e o subsistema de capacidade de
+mídia já estão mapeados; daqui para frente o trabalho é interativo no Ghidra
+GUI (`C:\Tools\ghidra_12.2_PUBLIC\ghidraRun.bat`, projeto `c100`). Os scripts
+em `scripts/` reproduzem tudo de forma headless.
+
+### 9. Tabela de modos de gravação e caminho de cor — 4K e 4:2:2 interno NÃO existem no firmware
+
+Investigação específica da pergunta "4K / 4:2:2 interno?". Scripts:
+[`scripts/search_formats.py`](scripts/search_formats.py) (busca de vocabulário
+de formato) e [`scripts/ExtractFormats.java`](scripts/ExtractFormats.java)
+(decompilação do seletor de bitrate/codec).
+
+**9.1 — Tabela de modos de gravação: só 1080/720.** As strings de nome de modo
+(`M<Mbps>_<LxA>`) em `0xfc1cd9cc`+ são: `M28_1920_1080(_LP)`, `M24_1920_1080`,
+`M17_1920_1080`, `M35_1920_1080`, `M7_1440_1080`, `M4_1280_720`. **Nenhum
+modo 3840/2160/4096.** Nenhuma string de modo de gravação 4K existe no binário
+(as ocorrências de "4K" são bytes aleatórios / nomes de diretório DCIM).
+
+**9.2 — Seletor de bitrate/codec `FUN_fc16afcc`.** Um `switch(modo)` mapeia o
+índice de modo para uma constante de bitrate e monta a struct de config do
+codec. As constantes (`DAT_fc16b32c`…`344`) têm o formato `0x0400_XXXX`:
+
+| modo | constante | 16 bits baixos | bitrate |
+|---|---|---|---|
+| 1 | 0x040005DC | 1500 | 1.5 Mbps |
+| 2 | 0x04000BB8 | 3000 | 3 Mbps |
+| 3 | 0x04000FA0 | 4000 | 4 Mbps |
+| 6 | 0x04002328 | 9000 | 9 Mbps |
+| 8 | 0x04004268 | 17000 | 17 Mbps |
+| 9 | 0x04005DC0 | 24000 | 24 Mbps |
+| 0xb | 0x040088B8 | 35000 | **35 Mbps (máx)** |
+
+Dois fatos decisivos:
+- **16 bits baixos = bitrate em kbps** (máximo enumerado = 35 Mbps, o teto
+  conhecido do MP4 do C100 II).
+- **16 bits altos = `0x0400` em TODOS os modos** → descritor de codec idêntico
+  (mesmo perfil/chroma) para todo modo. **Não há variação de chroma/bit-depth
+  por modo**; a struct montada tem `codec_type = 2` fixo e nenhum campo de
+  chroma alternativo. Ou seja, **não existe um modo 4:2:2 interno escondido**.
+
+**9.3 — O 4:2:2 que existe é do caminho de SAÍDA (HDMI/display), não do codec.**
+As strings `YCbCr422`/`RGB444`/`YCbCr444` (`0xfc70d94f`+) e
+`vout_disp_vram ... <422(0)/422A(1)/INDEX(2)/ARGB(5)>` pertencem ao pipeline de
+display/linha de saída (`DlphLineSetOutputFormat`, `FUN_fc1e7974`), consistente
+com o fato de a **saída HDMI já entregar 1080 4:2:2 8-bit**. O encoder de arquivo
+(AVCHD/MP4 H.264) opera em 4:2:0.
+
+**Conclusão (agora com base em tabela decompilada, não só hardware):**
+- **4K gravado: inexistente no firmware** — a tabela de modos não tem geometria
+  acima de 1920×1080. Barreira de hardware (pipeline 1080 do DIGIC DV 4).
+- **4:2:2 8-bit interno: inexistente como modo** — todos os modos compartilham
+  o mesmo descritor de codec (`0x0400…`, 4:2:0). Não é um flag escondido; o modo
+  simplesmente não está na tabela.
+- **Espaço real de mod por firmware:** o campo de **bitrate** (16 bits baixos,
+  máx. 35 Mbps enumerado) — elevar essa constante é mecanicamente plausível, mas
+  continua 1080 4:2:0 H.264 (empurra o mesmo codec mais forte), ainda gated pelas
+  checagens de capacidade de mídia (item 8.4) e pelos limites de encoder/cartão.
+- **Único caminho real para 4:2:2:** a saída **HDMI 1080 4:2:2 8-bit** para
+  gravador externo — já disponível, sem mod.
+
+### 10. Viabilidade do mod de bitrate (análise estática)
+
+Script: [`scripts/ExtractBitrateMod.java`](scripts/ExtractBitrateMod.java).
+
+**10.1 — Cadeia do bitrate.** O seletor `FUN_fc16afcc` é chamado pelo setup de
+gravação MP4 `FUN_fc0f3dc0` (e também de `0xfc0d9962`, `0xfc0efeae`):
+`FUN_fc16afcc(cfg, modo, ...)`. O `modo` (`uVar6`) vem da config escolhida pelo
+usuário (`*(param_2+8)` / `*(DAT_fc0f4174+0x30)`), e o `switch(modo)` mapeia para
+a constante de bitrate fixa (item 9.2). O campo de bitrate da struct (`cfg[3]`)
+segue direto para o encoder — depois impresso como `MP4 bitrate:%x` em
+`FUN_fc0f3f4e`.
+
+**10.2 — Não há clamp de software.** Em `FUN_fc16afcc` e em `FUN_fc0f3dc0` não
+existe nenhuma comparação `if (bitrate > max) bitrate = max`; a única
+"validação" é o `default` do switch (modo inválido → `ERROR Illegal bitrate` e
+bitrate 0). Ou seja, o bitrate de cada modo é puramente a constante da tabela —
+o firmware não impõe um teto numérico ao valor em si.
+
+**10.3 — O mod em si.** Elevar o bitrate de um modo = alterar os **16 bits
+baixos** da sua constante `0x0400_XXXX`. Offsets no arquivo descriptografado
+(= rt − 0xFC000000):
+
+| modo (case) | file_off | atual | kbps |
+|---|---|---|---|
+| 1 | 0x16b32c | 0x040005DC | 1500 |
+| 2 | 0x16b330 | 0x04000BB8 | 3000 |
+| 3 | 0x16b334 | 0x04000FA0 | 4000 |
+| 6 | 0x16b338 | 0x04002328 | 9000 |
+| 8 | 0x16b33c | 0x04004268 | 17000 |
+| 9 | 0x16b340 | 0x04005DC0 | 24000 |
+| 0xb | 0x16b344 | 0x040088B8 | 35000 (máx) |
+
+Ex.: `0x040088B8` → `0x0400C350` elevaria o modo máximo de 35 para 50 Mbps.
+Manter os 16 bits altos em `0x0400` (descritor de codec).
+
+**10.4 — Onde está o teto real (NÃO determinável só por estática).** Como não há
+clamp de firmware, o limite prático é físico:
+- **Encoder H.264** do DIGIC DV 4 a 1080: banda máxima sustentável desconhecida
+  por análise estática (a família chega a 50 Mbps 4:2:2 no C300, o que sugere
+  folga, mas a config/clock do C100 II pode diferir).
+- **Velocidade sustentada do cartão SD**: o subsistema de capacidade de mídia
+  (item 8.4) mede/classifica o cartão; bitrate alto exige cartão rápido ou a
+  gravação pode engasgar/abortar.
+- **Buffers/muxer** do pipeline de gravação.
+- Continua **1080 4:2:0 H.264** — ganho é só menos artefato de compressão, não
+  4K nem 4:2:2.
+
+**10.5 — Risco.** Aplicar o patch exige recriptografar a `.FIM` (chave conhecida)
+e **regravar o firmware na câmera** — a etapa de brick-risk, sujeita à regra do
+projeto (nenhuma gravação sem aprovação explícita, passo a passo). A análise
+estática identifica o ponto de patch; validar o teto real exigiria teste
+controlado (fora de escopo até aprovação).
+
+### 11. Bloco do encoder: `CWR_TRIC_ENC_INIT_PARAM_T` (análise estática)
+
+Script: [`scripts/ExtractEncoder.java`](scripts/ExtractEncoder.java). O encoder é
+um engine de HW ("TRIC_ENC"), inicializado por uma struct de parâmetros
+`CWR_TRIC_ENC_INIT_PARAM_T`. O dumper de debug `FUN_fc25c932` revela o layout
+completo (índice em words de 4 bytes):
+
+| idx | campo | idx | campo |
+|---|---|---|---|
+| 0 | MuxBuffAddr | 0x17 | ConFormat |
+| 1 | MuxBuffSize | **0x18** | **ConBitRate** |
+| 2 | VesBuffAddr | 0x19 | VesCompatible |
+| **3** | **VesBuffSize** (VBV) | **0x1a** | **VesHsize** (largura cod.) |
+| 6/7 | WorkAddr/Size | **0x1b** | **VesVsize** (altura cod.) |
+| 8/9 | FrameMemAddr/Size | 0x1c | VesFrameRate |
+| 0xc | VinPath | 0x1d | VesCbrVbr |
+| **0xd** | **VinHsize** (entrada) | **0x1e** | **VesAveBitRate** |
+| **0xe** | **VinVsize** (entrada) | **0x1f** | **VesMaxBitRate** |
+| 0xf | VinSyncRate | 0x20 | VesMinBitRate |
+| 0x10 | VinIPFormat | 0x21/0x22 | VesGopStruct/Length |
+| 0x15/0x16 | AinCh/AinDelay | **0x24** | **VesProfile** |
+| | | 0x25/0x26 | VesLevel / EntropyCodingMode |
+
+**11.1 — Não há cap de silício no código.** Bitrate, resolução, perfil, GOP,
+modo de entropia são todos **campos de parâmetro** da struct — não constantes
+fixas. Logo não existe um "trava de 35 Mbps" embutida; o bitrate é simplesmente
+o que o firmware escreve em `ConBitRate`/`VesAveBitRate`/`VesMaxBitRate`,
+alimentado pela tabela modo→constante (item 9/10).
+
+**11.2 — Raising bitrate é multi-campo + buffer.** Subir de verdade exige
+elevar de forma coerente `ConBitRate` (0x18), `VesAveBitRate` (0x1e) e
+`VesMaxBitRate` (0x1f), e dimensionar `VesBuffSize` (0x3 = o buffer VBV).
+Mexer só na constante de um modo (item 10.3) pode ser limitado pelo
+`VesMaxBitRate`/`VesBuffSize` configurados.
+
+**11.3 — Por que 4K continua bloqueado (reforço).** `VesHsize/VesVsize` são
+parâmetros, mas o **lado de entrada** `VinHsize/VinVsize` (0xd/0xe) é alimentado
+pelo pipeline de sensor/resize, que entrega 1080. Pôr `VesVsize=2160` não
+adianta sem uma fonte VIN 4K — que o hardware do C100 II não produz. O gargalo
+é a captura/resize, não o campo do encoder.
+
+**11.4 — Nuance do 4:2:2.** `VesProfile` (0x24) e `VinIPFormat` (0x10) são
+parâmetros. Em tese, um perfil 4:2:2 + formato de entrada 4:2:2 produziriam
+4:2:2 — MAS: (a) exige que o engine TRIC_ENC do C100 II suporte um perfil
+4:2:2 (não confirmado, não determinável por estática), (b) exige que a cadeia
+de entrada (VinIPFormat, frame buffer) carregue 4:2:2, enquanto o builder de
+cfg (item 9.2) fixa um descritor 4:2:0 igual para todo modo. Seria uma mudança
+de cadeia inteira, não um patch de uma constante, e com suporte de HW incerto.
+
+**11.5 — Onde está o teto real (continua não-determinável por estática).**
+Capacidade de encode sustentada do TRIC_ENC (clock/throughput do HW) +
+velocidade do cartão SD + dimensionamento de `VesBuffSize`. Nada disso é um
+número no código que dê para "ler" — só teste controlado confirmaria, o que
+está sujeito à regra de brick-risk (regravação do firmware, só com aprovação).
+
+### 12. Builder do encoder `FUN_fc25d780` — teto estrutural de ~65 Mbps
+
+Script: [`scripts/ExtractEncBuilder.java`](scripts/ExtractEncBuilder.java). O
+dumper `FUN_fc25c932` é chamado por **`FUN_fc25d780`**, que é quem **preenche** o
+`CWR_TRIC_ENC_INIT_PARAM_T` (base = `DAT_fc25d9e0 + 0xac`) antes de inicializar o
+engine. Mapeando os writes contra os índices da struct (item 11):
+
+- **VesBuffSize** (idx 3, +0x0c) = `FUN_fc25c1da(0x30000)` → **buffer VBV de
+  tamanho fixo (0x30000), independente do bitrate.** Não é auto-dimensionado.
+- **VesAveBitRate** (idx 0x1e) = `*(u16*)(DAT_fc25de58 + 0x3c)`
+- **VesMaxBitRate** (idx 0x1f) = `*(u16*)(DAT_fc25de58 + 0x40)`
+- **VesMinBitRate** (idx 0x20) = `*(u16*)(DAT_fc25de58 + 0x3e)`
+- VesCbrVbr (idx 0x1d) = `*(u16*)(DAT_fc25de58 + 0x3a) & 1`
+- ConFormat (0x17)=2, VesProfile (0x24)=2 fixos; VesLevel/GopLength de uma tabela
+  (`DAT_fc25da18 + slot*0x14`).
+
+**12.1 — Resposta direta à pergunta.** `VesAveBitRate`/`VesMaxBitRate`/
+`VesMinBitRate` são **três campos independentes de 16 bits** lidos de uma struct
+de configuração em `DAT_fc25de58` (+0x3c/+0x40/+0x3e) — **não** derivados de um
+único `ConBitRate` por fórmula no init. E `VesBuffSize` é **fixo** (0x30000), não
+escala com o bitrate. Ou seja, um mod de bitrate precisa setar Ave **e** Max de
+forma coerente na struct de settings (que por sua vez vem da tabela modo→const,
+itens 9/10), e o buffer VBV continuará do mesmo tamanho.
+
+**12.2 — TETO ESTRUTURAL ~65 Mbps (achado novo e concreto).** Como os campos de
+bitrate do encoder são **`u16` em kbps**, o firmware **não consegue expressar
+mais que 65535 kbps ≈ 65 Mbps** por esse caminho, independentemente da constante
+de modo. Então o range teoricamente destravável por firmware é ~35→~65 Mbps
+(ainda 1080 4:2:0), não ilimitado. Acima disso exigiria mudar o formato do campo
+(reengenharia bem maior).
+
+**12.3 — Limites remanescentes (inalterados).** Dentro de ~65 Mbps, o que
+realmente sustenta é: capacidade do TRIC_ENC a 1080 (HW; a família faz 50 Mbps no
+C300, sugerindo folga, mas não confirmável por estática), o buffer VBV fixo
+(0x30000) e a velocidade do cartão SD. Validar exige teste controlado
+(brick-risk, só com aprovação).
+
+### 13. Framerate: bitrate e framerate são eixos independentes (teto 59.94P)
+
+Pergunta: subir o bitrate (ex.: 30→50 Mbps) permitiria passar de 59.94P para
+algo superior? Scripts: [`scripts/search_fps.py`](scripts/search_fps.py),
+[`scripts/ExtractFrameRate.java`](scripts/ExtractFrameRate.java).
+
+**Resposta: NÃO — são parâmetros ortogonais.** Bitrate (`VesAveBitRate`, item 11)
+e framerate (`VesFrameRate`, idx 0x1c) são **campos separados** da struct do
+encoder. Subir o bitrate só melhora a qualidade no MESMO framerate (até o teto
+de ~65 Mbps do item 12); não tem efeito sobre o framerate.
+
+Evidências:
+- **Teto de gravação normal = 59.94P**, dito pela própria ajuda embutida da
+  Canon no firmware: `AVCHD/MP4 recording up to 59.94P` (0xfce97668),
+  `Full HD 60P 35Mbps` / `Full HD 50P 35Mbps`. A tabela de formatos
+  (`1080_5994P/5000P/5994I/2997P…`, 0x34d558+) não tem nenhum modo real-time
+  acima de 60p.
+- O **sensor consegue 120** (`zSensor_FrameRate_120`, 0x2a404), MAS isso é usado
+  só para **Slow & Fast Motion (S&F)** — câmera lenta/rápida conformada. Em
+  `FUN_fc16ba00` (`mp4_getFrameTime`), cena S&F é quando captura (FR) ≠
+  reprodução (SR); se a taxa conformada passa do limite (`DAT_fc16bdbc`), o
+  firmware marca **`Pb 120p Over NG`** — 120p é explicitamente rejeitado. O
+  arquivo gravado continua ≤60p.
+
+O que trava o framerate (independente do bitrate): a tabela de formatos (sem
+modo >60p), a validação de frame-time (120p = "Over NG"), e o pipeline
+VIN/sensor para gravação contínua. Destravar 1080p120 real-time seria uma
+modificação **bem maior** (nova entrada de formato + aceitar 120p na validação +
+VIN sustentar 120fps contínuo + ~2x de dados), não um efeito colateral de subir
+bitrate — e o firmware hoje **rejeita** 120p fora do contexto S&F.
+
+### 14. 120p no modo Slow & Fast (S&F) — teto do engine é exatamente 120p
+
+Pergunta: dá para estabelecer 120p em S&F? Scripts:
+[`scripts/find_xref.py`](scripts/find_xref.py),
+[`scripts/ExtractSF.java`](scripts/ExtractSF.java),
+[`scripts/ExtractSF2.java`](scripts/ExtractSF2.java).
+
+**14.1 — O teto do engine S&F é 120p.** Em `FUN_fc16ba00` (`mp4_getFrameTime`),
+a checagem é `if (shooting_rate <= DAT_fc16bdbc) {conforma} else {"Pb 120p Over NG"}`,
+e **`DAT_fc16bdbc = 0x1d4c0 = 120000`** (= 120.000 fps em mili-fps). Ou seja,
+**120p é o máximo aceito** — só acima de 120 é rejeitado. 120 NÃO está "over".
+
+**14.2 — Sensor tem modo 120.** A enum de propriedade inclui
+`zSensor_FrameRate_120` (0x2a404), ao lado de 60/59.94/50/30/29.97/25/24/23.976.
+O hardware de leitura do sensor tem um modo 120.
+
+**14.3 — Evidência vs. o que NÃO foi confirmado.** Os dois pontos acima são
+evidência forte de que o engine + sensor **alcançam** 120 em S&F (é o limite
+projetado, não além dele). PORÉM, a função de seleção/validação do S&F
+(~`0xfc0f22xx`, strings `before/after S&F_FR`, `S&F illegal setting`) **não foi
+auto-definida pela análise e o decompile forçado saiu ruidoso** — então **não
+confirmei** por estática se o menu de S&F expõe 120 como taxa de captura
+selecionável ou se a validação limita abaixo disso. Fica como ponto aberto
+(achar o entry real dessa função).
+
+**14.4 — Nuance essencial: S&F 120 ≠ gravação 120p real-time.** Mesmo com 120 em
+S&F, o S&F é **câmera lenta conformada**: captura a 120 e grava num timeline
+≤60p (ex.: 120→24p = 5x slow-motion). O ARQUIVO final continua ≤60p; não é um
+arquivo 120p em tempo real. Isso é consistente com o item 13 (gravação normal
+teto 59.94P).
+
+**Conclusão:** o firmware é construído com 120p como teto exato do S&F e o sensor
+tem modo 120 — então 120p em S&F é **plausível e dentro do alcance do hardware**,
+possivelmente apenas gated no menu; mas (a) não confirmei estaticamente que é um
+valor selecionável, (b) continua sendo slow-motion conformado (saída ≤60p), e
+(c) qualquer mudança exige regravar o firmware (brick-risk, só com aprovação).
+
+**14.5 — Tentativa de achar o validador (dado real do menu + rastreio).** Dado do
+dono: o menu de S&F oferece record **29.97P** e **23.98P**, e após selecionar
+mostra `35 Mbps - 1920x1080 - 29.97p/59.97p` → **captura a 59.94, conforma para
+29.97** (SR=59.94 atual). Scripts:
+[`scripts/ExtractSF3.java`](scripts/ExtractSF3.java),
+[`scripts/ExtractRateTable.java`](scripts/ExtractRateTable.java),
+[`scripts/ExtractRateTable2.java`](scripts/ExtractRateTable2.java).
+
+Confirmado: o resolvedor de modo de gravação `FUN_fc0f2200` trata os códigos de
+record rate `0x95d`=2397 (23.98), `0xbb5`=2997 (29.97), `5000`=50.00,
+`0x176a`=5994 (59.94) — exatamente o conjunto do menu. `FUN_fc26cc48(sistema,
+modo)` devolve descritores de modo (tabelas em `DAT_fc26cd60..70`).
+
+NÃO confirmado (limite da estática): **não há um "cap" único e isolável** do
+shooting rate do S&F que dê para simplesmente trocar de 59.94 para 120. A função
+de setup do S&F é **despachada indiretamente** (sem xref de chamada direta) e
+decompila com ruído; os valores de framerate aparecem como **imediatos `MOVW`
+espalhados no código** (ex.: `movw r7,#0x176a` = 5994 em 0x33d456), não numa
+tabela limpa; e os descritores `DAT_fc26cd60..` não decodificaram com offsets
+simples. O SR de 59.94 vem da seleção de taxa do sensor + camada de propriedade/
+UI + driver do sensor, distribuído, não de uma constante única.
+
+**Veredito sobre 120p em S&F:** há **folga de hardware** (engine aceita ≤120p,
+sensor tem modo 120), mas **não é um patch de uma constante** como o bitrate:
+exigiria pedir o modo 120 do sensor, uma entrada de modo/descritor para 120, a
+UI/property expor isso, e confirmar que o VIN sustenta 120fps **contínuo** a 1080
+(não provável por estática; o S&F de fábrica para em 59.94). E seguiria sendo
+slow-motion conformado (arquivo ≤60p), não 120p real-time.
+
+### 15. Sensor/VIN a 120 — maquinaria latente, mas não exposta no C100 II
+
+Scripts: [`scripts/search_sensor.py`](scripts/search_sensor.py),
+[`scripts/ExtractSensor.java`](scripts/ExtractSensor.java).
+
+**15.1 — O sensor é "HD CMOS PRO".** Strings `HD CMOS PRO SENSOR` /
+`NEW CMOS SENSOR "HD CMOS PRO"` (0xe97334/0xe97434). Super35 com fotossítios
+~4K, mas a Canon o opera como **sensor de pipeline HD** (processamento próprio
+para 1080). Driver: `Omar_SensorVdProc`/`SensorVdProc` (VD = vertical drive,
+timing de leitura por quadro).
+
+**15.2 — Maquinaria de 120 EXISTE no firmware (latente):**
+- Enum de propriedade: `zSensor_FrameRate_120` (0x2a404).
+- Enum de comando de modo: **`MODE_CMD_MVCAM_120P`** (0x7272d7), ao lado de
+  `MODE_CMD_MVCAM_60P` — comandos de modo de câmera 120P e 60P distintos.
+- Teto do engine de frame-time = 120p (item 14.1).
+
+**15.3 — MAS não está ligada no caminho exposto do C100 II:**
+- Os modos de **scan** enumerados param em 60F: `zPScanMode30F`, `zPScanMode60F`,
+  `zPScanMode24F`, `z720PScanMode` — **não há `zPScanMode120F`**. Varredura
+  progressiva contínua a 120 não está configurada.
+- Tabelas de formato/gravação e menu param em 59.94P (itens 9, 13); S&F captura
+  a 59.94 (item 14.5).
+- O firmware é **compartilhado entre modelos Cinema EOS**, então
+  `MODE_CMD_MVCAM_120P`/`zSensor_FrameRate_120` são muito provavelmente
+  artefatos da base comum (modelo irmão / modo de fábrica), presentes no binário
+  mas não acionados neste corpo.
+
+**15.4 — Veredito sobre 120p (S&F ou real-time).** Há maquinaria de 120 dormente
+no firmware e o engine aceita 120 — mas **não é um patch de constante**: ativá-la
+exigiria (a) achar e remover o gate (provável checagem de modelo/config que
+seleciona MVCAM_60P e não 120P no C100 II), (b) um modo de scan 120 progressivo
+que o firmware deste corpo não enumera, e (c) — o ponto crítico e **não provável
+por estática** — o conjunto sensor HD CMOS PRO + VIN sustentar **leitura contínua
+a 1080p120**. A ausência de `zPScanMode120F` e o cap de 59.94 em todo o caminho
+exposto são fortes indícios de que **a leitura contínua a 120 não é uma
+capacidade normal deste corpo** — MVCAM_120P é provavelmente para um irmão de
+linha. É uma pista para RE mais profunda, não um caminho confirmado, e a
+sustentabilidade física fica em aberto até teste controlado (brick-risk).
+
+### 16. Caça ao "gate" do 120P — não localizável por estática (resultado negativo)
+
+Tentativa de achar a checagem que selecionaria MVCAM_60P e não 120P no C100 II.
+Script: [`scripts/find_xref.py`](scripts/find_xref.py) + varreduras de ponteiro.
+
+**16.1 — As strings de modo não ancoram em código.** `MODE_CMD_MVCAM_120P`
+(0x7272d7), `MODE_CMD_MVCAM_60P` e todo o bloco `MODE_CMD_*` têm **zero
+ponteiros, zero ADR (±16KB) e nenhuma tabela de ponteiros** apontando para eles.
+
+**16.2 — Mas isso NÃO prova que 120P é morto.** As strings de framerate do sensor
+`zSensor_FrameRate_*` — inclusive **60 e 59.94, que a câmera comprovadamente
+usa** — também têm **zero ponteiros** e sem tabela. Logo essa classe inteira de
+nomes ("z…", "MODE_CMD_…") é acessada por **outro mecanismo** (sistema de
+propriedades/recursos indexado por ID, ou são símbolos de debug não
+dereferenciados em runtime), que a análise de ponteiro/ADR não rastreia.
+
+**16.3 — Conclusão.** **Não foi possível localizar um gate patchável** para o
+120P por análise estática de strings: os símbolos de 120P existem, mas não levam
+a um dispatcher nem a uma checagem de modelo rastreável. Achar o caminho real
+exigiria rastrear o sistema de propriedades/PROP ou o `Omar_SensorVdProc` por
+fluxo de controle (sem âncoras de string), um esforço bem maior e de baixa
+confiança. A evidência funcional permanece: os modos de scan expostos param em
+60F (sem `zPScanMode120F`) e todo o caminho de gravação/menu/S&F em 59.94P.
+
+**Veredito final do eixo framerate:** 120p no C100 II **não é destravável por um
+patch identificável** — nem como constante (item 14), nem por um gate localizável
+(este item). A maquinaria de 120 no binário é muito provavelmente artefato da
+base compartilhada Cinema EOS; e mesmo que houvesse um caminho, a leitura
+contínua a 1080p120 no sensor HD CMOS PRO não é comprovável por estática e os
+indícios (scan teto 60F, cap 59.94 em tudo que é exposto) vão contra. Recomenda-se
+encerrar este eixo.
+
+### 17. PROP/VdProc — mecanismo do framerate confirmado; 120p não tem modo de scan
+
+Caminho profundo pedido: rastrear o sistema PROP e o `Omar_SensorVdProc`. Script:
+[`scripts/ExtractVdProc.java`](scripts/ExtractVdProc.java).
+
+**17.1 — VdProc é máquina de estados de VD, não seletor de framerate.**
+`SensorVdProc` (`FUN_fc551cfe`, trace em 0x551d28) é o laço de **vertical drive**
+do sensor: um `switch` de fases (casos 6–10 = start/expose/read/etc., default =
+erro 0x11), chamando rotinas que programam os registradores do sensor. **Não há
+literal de framerate nem branch de 120 aqui** — a taxa de leitura vem dos **dados
+de timing por modo de scan** (SensorAdj / ROM do sensor), carregados conforme o
+modo selecionado. `SensorAdjustProc` (`FUN_fc551ba2`) tem fases 0–0xb no mesmo
+estilo.
+
+**17.2 — Outra enum confirma o teto 60.** `FBC_FRAME_RATE_*` (0x26a54b4):
+25P/50P/50I/C24/24P/30P/60P/60I — **sem 120P** (há inclusive `UnKnow
+FBC_FRAME_RATE:%d` para valores fora). Soma-se a `zPScanMode*` (teto 60F) e à
+tabela de formatos (59.94P).
+
+**17.3 — Veredito definitivo do 120p.** A framerate não é um gate booleano: é
+determinada por uma **definição de modo de scan** (timing de VD/linha nos dados
+de calibração do sensor). Como **não existe um modo de scan 120F** no firmware
+(nem nos dados de timing, nem nas enums FBC/zPScanMode/formato), habilitar 120p
+não seria inverter uma checagem — seria **criar um modo de operação de sensor
+inteiro** (período VD, timing de linha, pipeline VIN) que o firmware não possui,
+com suporte de HW improvável e **não comprovável por estática**. As strings
+`MODE_CMD_MVCAM_120P`/`zSensor_FrameRate_120` são resíduo da base compartilhada,
+sem modo de scan que as concretize.
+
+**Conclusão (encerra o eixo framerate):** 120p (e qualquer taxa >59.94P) no
+C100 II **não é destravável por firmware** por nenhum caminho identificado —
+constante (§14), gate (§16) ou PROP/VdProc (§17). O teto de 59.94P é imposto
+pela ausência de um modo de scan de alta taxa, não por uma trava removível.
+
+## Nota de escopo: 4K e 4:2:2 (viabilidade)
+
+Pergunta adicional do dono do projeto: o sensor é Super35 ~4K mas a câmera
+faz downscale e grava 1080 8-bit 4:2:0; seria possível entregar 4K e/ou
+4:2:2 8-bit (ou melhor)?
+
+Distinção importante entre dois tipos de "destravamento":
+- **Destravar algo que o hardware já faz mas está gated por software**
+  (ex.: bitrate/format por slot, item 8) — plausível via firmware.
+- **Adicionar uma capacidade que o silício não provê** — não é destravável
+  por firmware.
+
+Avaliação — **agora CONFIRMADA pela tabela de modos decompilada (ver item 9)**:
+- **4K gravado/saída: inviável por firmware.** O C100 II é um pipeline de 1080
+  (DIGIC DV 4 único); a Canon separou a linha — o 4K ficou no C300 Mark II, com
+  arquitetura nova (DIGIC DV 5 duplo, mídia CFast). A tabela de modos (item 9.1)
+  não tem nenhuma geometria acima de 1920×1080. Não é flag, é hardware/codec.
+- **4:2:2 interno: inexistente como modo.** A saída HDMI já é 1080 4:2:2 8-bit,
+  mas o encoder de arquivo é 4:2:0: todos os modos de gravação compartilham o
+  mesmo descritor de codec (`0x0400…`, item 9.2) — não há um modo 4:2:2 escondido
+  para destravar. O 4:2:2 vive só no caminho de saída HDMI/display (item 9.3).
+- **Caminho de maior qualidade que já existe hoje:** gravar o 1080 4:2:2
+  8-bit da saída HDMI em um gravador externo.
+
+Conclusão de escopo: o único espaço de mod por firmware é **bitrate** dentro do
+envelope 1080 4:2:0 (item 9.2); 4K e 4:2:2 interno não são destraváveis.
 
 ## Regras do projeto
 
