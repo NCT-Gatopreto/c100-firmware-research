@@ -890,6 +890,95 @@ pipeline dele (HD CMOS PRO + DIGIC DV 4) so entrega 1080 4:2:0 8-bit. Confirma,
 no nivel de struct/codigo, que 4K/4:2:2/10-12bit sao do hardware do C300 II, nao
 portaveis por firmware.
 
+### 20. Cruzamento com XF205 (DIGIC DV 4) — REFINA o veredito de 4:2:2
+
+O XF205 usa o **mesmo DIGIC DV 4** da C100 II e grava **MPEG-2 4:2:2 8-bit 50 Mbps**
+(codec XF, MXF em CompactFlash). Cruzamento feito com VKC6.FIM (v1.0.5.0).
+
+**20.1 — Cripto segmentada (nota de metodo).** Magic `VKCX`, mesmo XOR 0x1040,
+mas a recuperacao global de chave falhou (menos padding-zero: 7,26%). O firmware
+tem regioes com menos padding; recuperando a chave de uma regiao bem preenchida
+(0x400000-0x800000) e aplicando globalmente, descriptografou (entropia 6,85,
+97k strings). A chave e continua; o problema era estatistico, nao de esquema.
+
+**20.2 — Mesma arquitetura de encoder.** O XF205 tem a **mesma struct
+`CWR_TRIC_ENC_INIT_PARAM_T`** da C100 II, campo por campo (ConFormat, ConBitRate,
+VesProfile, VesLevel, VesEntropyCodingMode, VesColorMatrix, VesVideoFormat...).
+Nem a C100 nem o XF205 tem um campo "chroma" isolado: o chroma e definido por
+**ConFormat (codec) + VesProfile**. A C100 II tem **os mesmos campos** (ConFormat
+0xfc25d12f, VesProfile 0xfc25d29b, etc.), vocabulario de **chroma**, e referencias
+a **MXF** (`IsMode MXF`).
+
+**20.3 — Conclusao que CORRIGE a leitura anterior.** O XF205 **prova que o encoder
+TRIC_ENC do DIGIC DV 4 — o mesmo chip da C100 II — e capaz de 4:2:2** (via MPEG-2
+422). Logo o 4:2:0 da C100 II **NAO e um limite de silicio do encoder**, como os
+itens 9/11/18 tendiam a concluir ("suporte de HW incerto"). O encoder suporta.
+
+Isso promove o 4:2:2 interno a **candidato mais plausivel** (depois do bitrate):
+- A favor: encoder provadamente faz 422; C100 tem os campos de config + chroma + MXF.
+- Incognitas (honestas, ainda abertas): (a) o **feed do VIN/sensor** da C100 entrega
+  4:2:2 ao encoder, ou a cadeia HD CMOS PRO ja subamostra para 4:2:0 antes? (b) a
+  C100 tem uma config de modo 422 completa e utilizavel (ConFormat+VesProfile+
+  container MXF), ou so os modos H.264 420? (c) segmentacao de produto deliberada.
+- Continua sendo **projeto de firmware**, nao um flag: montar a config 422 +
+  garantir o feed 422 + o container. Mas a objecao "o encoder nao faz" caiu.
+
+**Ajuste aos itens 4:2:2 (9.x, 11.4, 18, escopo):** onde se leu "4:2:2 interno
+exige suporte de HW incerto / barreira de hardware", corrija para: **o encoder do
+DIGIC DV 4 suporta 4:2:2 (provado pelo XF205); o bloqueio na C100 II e de
+firmware/pipeline, nao do encoder.** 4K e >60p permanecem parede de hardware
+(itens 11.3, 19); so o 4:2:2 muda de status.
+
+**20.4 — O 4:2:2 do XF205 e MPEG-2, nao H.264.** O builder do VES/TRIC_ENC do
+XF205 (`FUN_fc242158`) e quase identico ao da C100 (`FUN_fc25d780`): ConFormat=2,
+VesProfile=2 iguais, e tem `VesEntropyCodingMode` (CABAC/CAVLC = H.264). Logo o
+VES = encoder **H.264** (420 nos dois; o MP4 do XF205 tambem e 420). O 4:2:2 do
+XF205 vem do caminho **MPEG-2 / MXF** (codec XF 50 Mbps), um caminho separado.
+
+**20.5 — A C100 II TEM a mesma maquinaria MPEG-2/MXF 422 (dormente).** As funcoes
+de descritor MXF MPEG-2 sao **identicas** nos dois firmwares: `meta_SetMPEG2Video
+DescriptorSet_*` com **`ColorSiting`** e **`VerticalSubsampling`** (os campos que
+codificam 4:2:2), `ProfileAndLevel`, `PictureEssenceCoding`, "MPEG2 Video
+Descriptor Set". A C100 tambem tem `IsMode MXF` (checagem de modo). Ou seja, o
+codigo de container/metadado MXF 4:2:2 esta presente na C100, so nao exposto
+(residuo da base Cinema EOS, como o 120p do item 16).
+
+**20.6 — O pipeline da C100 carrega 4:2:2.** A saida HDMI da C100 e **1080 4:2:2
+8-bit** (item 4) e as strings YCbCr422 estao no caminho de linha/display. Logo o
+pipeline **produz 4:2:2 internamente** antes do encoder H.264 subamostrar para
+420. O dado 4:2:2 existe na cadeia.
+
+**20.7 — Veredito honesto e final do 4:2:2.** Reunindo tudo: (1) o SoC DIGIC DV 4
+tem encoder MPEG-2 422 (XF205); (2) a C100 tem a maquinaria MXF/MPEG-2 422 no
+firmware (dormente); (3) o pipeline da C100 carrega 4:2:2 (saida HDMI). Isso faz
+do 4:2:2 interno o **unico alvo de video com caminho plausivel** por firmware -
+muito diferente de 4K/120p (sem maquinaria nem hardware). POReM, continua
+**nao confirmado e seria um projeto grande**, pois falta provar: (a) que o bloco
+encoder MPEG-2 do SoC esta **provisionado/ativo** na variante de DIGIC DV 4 da
+C100 (pode ter sido fundido/desabilitado - so teste confirma); (b) que o feed
+4:2:2 e roteavel para a entrada do encoder MPEG-2; (c) reativar a cadeia de
+gravacao MXF inteira (encoder + mode table + container). Veredito: **plausivel,
+nao trivial, nao confirmado** - e o melhor candidato de "unlock" de video depois
+do bitrate, mas exige teste na camera (risco de brick) para sair do "em tese".
+
+**20.8 — Dormente, sem hook vivo achado (rastreio estatico encerrado).** Procurei
+um caminho vivo que ative o MPEG-2/422 na C100 e nao achei:
+- O builder principal do encoder (`FUN_fc25d780`) fixa **ConFormat=2** (H.264) -
+  o caminho normal de gravacao e H.264 420 (confirma itens 9/12).
+- A tabela de modos de gravacao so tem modos H.264 1080/720 (item 9.1).
+- O comando de debug `recdp codec` (`FUN_fc09387a`) escreve **valores fixos**
+  (0x804c, 0x8000) numa struct - nao e um seletor geral de codec/chroma.
+- As funcoes de descritor MXF MPEG-2 (`meta_SetMPEG2VideoDescriptorSet_*`) estao
+  presentes mas nao foram achadas sendo chamadas por um caminho de gravacao vivo.
+
+Conclusao: o MPEG-2/MXF 422 na C100 e **codigo dormente** (presente, nao exposto),
+nao um modo escondido atras de um flag. Ativar 4:2:2 exigiria: criar a config
+(ConFormat=MPEG-2 + entrada de mode table + container MXF) E confirmar por teste
+que o encoder MPEG-2 do SoC esta provisionado e aceita o feed 4:2:2. A analise
+estatica chega ate aqui; o resto so com teste controlado na camera (brick-risk).
+Resumo do eixo 4:2:2: **mais plausivel que 4K/120p (maquinaria + dado 4:2:2
+existem), mas e um projeto de firmware do zero + teste, nao um destravamento.**
+
 ## Nota de escopo: 4K e 4:2:2 (viabilidade)
 
 Pergunta adicional do dono do projeto: o sensor é Super35 ~4K mas a câmera
