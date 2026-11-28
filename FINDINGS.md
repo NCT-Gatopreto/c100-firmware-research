@@ -91,19 +91,91 @@ isso mudou entre a geração DVII/DVIII e a DV4 usada na C100 Mark II
 tempo), embora o esquema de criptografia do firmware tenha permanecido
 o mesmo.
 
+### 6. Análise inicial com Capstone (sem Ghidra)
+
+Ghidra não pôde ser baixado nesta sessão de nuvem (política de rede do
+sandbox bloqueia downloads diretos de releases do GitHub). Usei o
+desassemblador **Capstone** via Python como alternativa para uma primeira
+passada. Script: [`scripts/initial_disasm.py`](scripts/initial_disasm.py).
+
+**Código de boot confirmado (modo ARM → Thumb):**
+- `0x0034`: `add r0, pc, #4` / `0x0038`: `orr r0, r0, #1` / `0x003c`: `bx r0`
+  — sequência clássica de troca para modo Thumb.
+- A partir de `0x0040`: configuração de registradores coprocessador CP15
+  (`mrc`/`mcr p15, #0, ..., c9, c1, #1`) — ativação de cache/MMU, típico
+  de boot ARMv7 (Cortex-R, não Cortex-A clássico — reforça que não é a
+  mesma família de núcleo ARM das DSLR DIGIC 4/5).
+- Rotina de cópia de dados de ROM para RAM (`0x62`–`0x86`), seguida de
+  outra rotina (`0x94`–`0xa8`) que copia 0x20 bytes de `0xfc000008` para
+  o endereço `0x00000000` — **provável relocação da tabela real de
+  vetores de exceção** da flash para o endereço baixo de memória.
+
+**Hipótese de endereço-base de carregamento:** os valores de pool
+literal decodificados (`0xfc020000`, `0xfc000008`) sugerem fortemente
+que a flash/ROM é mapeada em `0xFC000000` (XIP). **Não confirmado ainda**:
+testei a hipótese `runtime = 0xFC000000 + offset_do_arquivo` buscando
+ponteiros diretos de 4 bytes para as strings de interesse abaixo, e não
+encontrei nenhuma ocorrência — provavelmente porque o compilador monta
+esses endereços via pares de instruções `MOVW`/`MOVT` (comum em
+Thumb-2/ARMv7), não como ponteiro solto em pool literal. Resolver isso
+exige rastrear fluxo de dados entre instruções, o que o motor de
+auto-análise do Ghidra faz automaticamente — não é viável fazer à mão
+com scripts simples de desmontagem linear.
+
+**Achado muito relevante para o objetivo do projeto** — strings de debug
+revelando a estrutura interna de controle de gravação por slot, com
+campo de bitrate individual por slot:
+
+```
+0x000be4fc: RecorderMovieMedia[RECORDER_RECSLOT_MAIN].number     = %d
+0x000be538: RecorderMovieMedia[RECORDER_RECSLOT_MAIN].type       = %d
+0x000be574: RecorderMovieMedia[RECORDER_RECSLOT_MAIN].relay      = %d
+0x000be5b0: RecorderMovieMedia[RECORDER_RECSLOT_MAIN].rec_switch = %d
+0x000be5ec: RecorderMovieMedia[RECORDER_RECSLOT_MAIN].bitrate    = %d
+0x000be628: RecorderMovieMedia[RECORDER_RECSLOT_SUB].number      = %d
+0x000be664: RecorderMovieMedia[RECORDER_RECSLOT_SUB].type        = %d
+0x000be6a0: RecorderMovieMedia[RECORDER_RECSLOT_SUB].relay       = %d
+0x000be6ef: RecorderMovieMedia[RECORDER_RECSLOT_SUB].rec_switch  = %d
+0x000be72b: RecorderMovieMedia[RECORDER_RECSLOT_SUB].bitrate     = %d
+```
+
+Isso confirma que o firmware já trata os dois slots (MAIN/SUB) como
+entradas paralelas de uma mesma struct, cada uma com seu próprio campo
+de bitrate — exatamente a estrutura de dados que precisaria ser
+localizada e entendida para avaliar se dá para configurar um bitrate/
+formato diferente no slot SUB. Outras strings relevantes encontradas
+(lista completa em [`docs/strings_scan.txt`](docs/strings_scan.txt),
+837 linhas):
+- `VideoBitrate : %08lxH` (print de debug, aparece em dois lugares:
+  0x000412fc e 0x0004aa44)
+- `GetHdmiOutputFormat=0x%x` / `HdmiConnectStatus=0x%x` (0x000b1314,
+  0x000b134c)
+- `recdp codec` (0x00093c74)
+- `<media>%d:SDCard A` / `<media>%d:SDCard B` (0x00093d18, 0x00094064)
+- `CHG SLOT [0x%x] %d[ms]` (0x000380a4)
+
 ## Próximos passos
 
-1. Carregar `firmware/VKI7_decrypted.bin` no Ghidra com arquitetura ARM,
-   modo Thumb/Thumb-2.
-2. Mapear a tabela de vetores de interrupção e identificar o entry point
-   real.
-3. Localizar funções/strings relacionadas a: codec de vídeo, controle de
-   bitrate, formato de gravação, saída HDMI, controle do slot SD
-   secundário, e qualquer checagem de modelo/licença que diferencie
-   recursos entre câmeras da mesma geração DIGIC DV (C100 vs. C200 vs.
-   C300, que compartilham arquitetura mas têm recursos diferentes
-   liberados).
-4. Documentar achados incrementalmente neste arquivo.
+1. **Resolver o endereço-base de carregamento de forma confiável** —
+   precisa de Ghidra (auto-análise completa) ou de um script que
+   rastreie pares MOVW/MOVT, já que a tentativa simples por ponteiro
+   solto não encontrou nada.
+2. Com o endereço-base resolvido, encontrar os xrefs reais das strings
+   `RECORDER_RECSLOT_*` listadas acima — isso leva à função que lê/
+   escreve o campo `bitrate` de cada slot.
+3. A partir dessa função, mapear: de onde vem o valor do bitrate (é
+   fixo/hardcoded? vem de uma tabela indexada por modelo de câmera?
+   existe alguma checagem que distingue C100 II de C200/C300 na mesma
+   geração DIGIC DV?).
+4. Investigar a função por trás de `GetHdmiOutputFormat`/
+   `HdmiConnectStatus` para confirmar de fato quais formatos a saída
+   HDMI entrega (questão em aberto desde o início do projeto).
+5. Documentar achados incrementalmente neste arquivo.
+
+**Nota prática:** a etapa 1 em diante é bem mais rápida com Ghidra rodando
+localmente (auto-análise resolve xrefs e MOVW/MOVT automaticamente em
+minutos). Vale priorizar continuar isso numa sessão do Claude Code no seu
+computador, com Ghidra instalado, usando este mesmo repositório clonado.
 
 ## Regras do projeto
 

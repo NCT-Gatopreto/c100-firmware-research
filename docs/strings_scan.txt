@@ -1,0 +1,837 @@
+0x0002a0c4: //////////HDMI-LOG:0x%02x%02x %s
+0x0002a4f4: zSpecialMode_AVCHD
+0x0002b49c: HOME-REC_MODE_AVCHD
+0x0002ce90: AVCHDVIEW-AVCHDVIEW_MAIN
+0x0002ceac: AVCHDVIEW-AVCHDVIEW_SUB
+0x0002e0b4: PBEDIT_WEBSERVICE_UPLOAD-PBEDIT_WEBSERVICE_UPLOAD_TIMEERR_AVCHD
+0x0002e0f4: PBEDIT_WEBSERVICE_UPLOAD-PBEDIT_WEBSERVICE_UPLOAD_SIZEERR_AVCHD
+0x0002ed18: MOVIERECMODE_SETTING-MOVIERECMODE_SETTING_AVCHD
+0x0002f58c: HDMICONTROL_SETTING-HDMICONTROL_SETTING_MAIN
+0x0002f5bc: HDMI_STATUS-HDMI_STATUS_MAIN
+0x0002f9f8: DATACODE_SETTING-DATACODE_SETTING_AVCHD
+0x00031df0: AVCHD_REPAIR-AVCHD_REPAIR_STARTCHECK_MAIN
+0x00031e1c: AVCHD_REPAIR-AVCHD_REPAIR_STARTCHECK_SUB
+0x00031e48: AVCHD_REPAIR-AVCHD_REPAIR_EXEC
+0x00031e68: AVCHD_REPAIR-AVCHD_REPAIR_END
+0x00031e88: AVCHD_REPAIR-AVCHD_REPAIR_CANCEL_CHECK
+0x00032ab4: HDMI_SET-HDMI_SET_MAIN
+0x00032acc: HDMI_TC_SET-HDMI_TC_SET_MAIN
+0x00034c44:  AVCHD FLAT 
+0x00034c54:  AVCHD DATE 
+0x00034c64:  AVCHD THEMA 
+0x00034c74:  AVCHD SNAP 
+0x00034c84:  AVCHD BABY 
+0x0003679c: [ui]Media@AVCHD >>> [init]
+0x000367b8: [ui]Media@AVCHD >>> [waiting Idle]
+0x000367dc: [ui]Media@AVCHD >>> [Idle]
+0x000367f8: [ui]Media@AVCHD >>> [waiting Index]
+0x0003681c: [ui]Media@AVCHD >>> [index]
+0x00036838: [ui]Media@AVCHD >>> [wait ImegaeCashClear]
+0x00036864: [ui]Media@AVCHD >>> [ctrl play]
+0x00036884: [ui]Media@AVCHD >>> [PAGEJUMP]
+0x000368a4: [ui]Media@AVCHD >>> [PAGEJUMP SelectIndex]
+0x000368d0: [ui]Media@AVCHD >>> [select index]
+0x0003696c: [ui]Media@AVCHD >>> [edit index]
+0x000380a4: CHG SLOT [0x%x] %d[ms] 
+0x0003a190: SDcard CoverOpen Detected!!
+0x0003a1ac: SDcard NotDetectedFlg ON!!
+0x0003a1e4: SDcard CoverClosed!!
+0x0003a1fc: SDcard Insert/Delete!!
+0x0003a214: SDcard NotDetectedFlg OFF!!
+0x0003ab50: MEDIA[%c] AVCHDMountComplete.
+0x000412fc: %s CCOA%ld>  VideoBitrate       : %08lxH 
+0x0004aa44: %s CCOA%ld>  VideoBitrate       : %08lxH 
+0x0007b3fc:  IsMode MXF %d AVCHD %d MP4 %d STILL %d
+0x0007c974: HDMI_DEBUGINFO
+0x000838d8: %c:/PRIVATE/AVCHD/BDMV
+0x00093c74: recdp codec
+0x00093d18: <media>%d:SDCard A
+0x00094064: <media>%d:SDCard B
+0x00096048: msecurity 3 x    :SetPwdCard        x=slot
+0x00096074: msecurity 4 x    :ClearPwdCard      x=slot
+0x000960a0: msecurity 5 x y  :ReplacePwdCard    x=slot y=pwdlist
+0x00096b4c: - RECORDER_E_MEDIA_F_AVCHD_ERROR
+0x00099d40: CONTAINER/AVCHD            : 0x%08X - 0x%08X [%dKB]
+0x000a32a4: /*** Set AVCHD RepairInfo ***/
+0x000a32c4: [ui]/*** Set AVCHD RepairInfo ***/(%d)(%d)
+0x000b2b90: [ MP4AVCHD ]
+0x000b2bc8:  AVCHD FLAT 
+0x000b2bd8:  AVCHD DATE 
+0x000b2be8:  AVCHD THEMA 
+0x000b2bf8:  AVCHD SNAP 
+0x000b2c08:  AVCHD BABY 
+0x000b3660: [ AVCHD FLAT ] 
+0x000b3670: [ AVCHD DATE ] 
+0x000b3680: [ AVCHD THEMA ] 
+0x000b3694: [ AVCHD SNAP ] 
+0x000b36a4: [ AVCHD BABY ] 
+0x000b47fc: /*** RecorderAPI - AVCHD Repair Request ***/
+0x000b482c: [ui]/*** AVCHD Repair Request ***/(%d)...%s
+0x000b6a70: %c:/AVCHD/BDMV
+0x000be4fc: RecorderMovieMedia[RECORDER_RECSLOT_MAIN].number     = %d
+0x000be538: RecorderMovieMedia[RECORDER_RECSLOT_MAIN].type       = %d
+0x000be574: RecorderMovieMedia[RECORDER_RECSLOT_MAIN].relay      = %d
+0x000be5b0: RecorderMovieMedia[RECORDER_RECSLOT_MAIN].rec_switch = %d
+0x000be5ec: RecorderMovieMedia[RECORDER_RECSLOT_MAIN].bitrate    = %d
+0x000be628: RecorderMovieMedia[RECORDER_RECSLOT_SUB].number      = %d
+0x000be664: RecorderMovieMedia[RECORDER_RECSLOT_SUB].type        = %d
+0x000be6a0: RecorderMovieMedia[RECORDER_RECSLOT_SUB].relay       = %d
+0x000be6dc: RecorderMovieMedia[RECORDER_RECSLOT_SUB].rec_switch  = %d
+0x000be718: RecorderMovieMedia[RECORDER_RECSLOT_SUB].bitrate     = %d
+0x000be7d9: media%d:SDCard A
+0x000be831: media%d:SDCard B
+0x000bf230: %d(BOOL) = C_CMD_FolderCheck_AVCHD(%d)
+0x000cf2a8:  292 AUD_SEL_HDMI_CH : 0x%08x
+0x000cf354:  299 AUD_DELAY_HDMI : 0x%08x
+0x000cf644:  321 MIF_CLK_OFFSET_HDMI : 0x%08x
+0x000d4580: %d = CARDInit4LU(slot:%d, pwd:%s, erasef:%d)
+0x000d4b54: /AVCHD
+0x000d872c: AVC isMakeAVCHDDirectoryEnable=%x
+0x000db750: *** Error RECORDER_LIST_TYPE_AVCHD_THEMA
+0x000de521: *** AVCHD Information. ***
+0x000de541: RecorderAVCHDLastVicCmd: "%s"(%d) -> 
+0x000de568: RecorderAVCHDCommand: "%s"(%d)
+0x000de68d: RecorderAVCHDMediaNumber = %d
+0x000de6ad: RecorderAVCHDArgumentMount:
+0x000de7ed: RecorderAVCHDArgumentRecRdy:
+0x000debc1: RecorderAVCHDArgumentPb:
+0x000decc1: RecorderAVCHDArgumentPbSrch:
+0x000deda1: RecorderAVCHDArgumentAsk:
+0x000df15d: RecorderAVCHDArgumentEdit:
+0x000df250: AVCHD_THEMA
+0x000df25c: AVCHD_DATE
+0x000df268: AVCHD_FLAT
+0x000df2d4:   bitrate      = %d
+0x000dfc7c:  0x01 : AVCHD:HXP
+0x000dfc90:  0x02 : AVCHD:XP+
+0x000dfca4:  0x03 : AVCHD:XP
+0x000dfcb8:  0x04 : AVCHD:SP
+0x000dfccc:  0x05 : AVCHD:LP
+0x000dfce0:  0x06 : AVCHD:FXP
+0x000dfcf4:  0x07 : AVCHD:MXP
+0x000dfd08:  0x08 : AVCHD:28Mbps mode
+0x000e59b8: MXF_PB: %04d:%02d:%02d %02d:%02d:%02d
+0x000f42c4: MP4 bitrate:%x framerate:%x
+0x000f52cc: MP4 PbRec recmode=%d bitrate=%d music_mode=%d
+0x001432ee: * MXF Rec Control Info--
+0x00143340: RECMODE:MXF_MP4
+0x00143354: RECMODE:MXF
+0x001435f8: MP4TRIGGER:ADAPTTOMXF
+0x00144af0: sddomInitializeSDCard1st
+0x001460f4: sddomInitializeSDCard2nd
+0x00146644: %s(%d) sddomInitializeSDCard2nd() NG!
+0x0014668c: sddomInitializeSDCard2ndForLockUnlock
+0x00149d94: %s(%d) invalid slot NG!
+0x00152d2c: %s _CocoaChainWrite() slot error
+0x0015395c: %s _CocoaPaddingWrite() slot error
+0x001545d0: %s SetChainFunc() slot Error !
+0x0016b348: %s: ERROR Illegal bitrate(%d)
+0x0016cdd8: ERR!  Add ThmHandle  last[0x%X], slot[0x%X]
+0x0016ce08: Add ThmHandle[0x%X] slot[0x%X] start[0x%X] last[0x%X]
+0x0016ce40: Add ThmHandle  slot err! [0x%X]
+0x0016ce64: Get ThmHandle[0x%X] slot[0x%X] start[0x%X] last[0x%X]
+0x0016ce9c: Get ThmHandle  slot err! [0x%X]
+0x00171b8a: +RECORDER_E_MEDIA_F_AVCHD_ERROR
+0x00179240: AVCHD Disable
+0x0017925c: AVCHD Enable
+0x00179278: AVCHD 
+0x00186830: hdmi_addr <type>             : HDMI-IC Dump data addr type:u/l
+0x00186870: hdmi_aid                     : HDMI now output AID
+0x001868a4: hdmi_vid                     : HDMI now output VID
+0x001868d8: hdmi_set_reg <addr> <vallue> : HDMI-IC Write register
+0x00186cb5: HDMI IC
+0x00187488: NMIF_CbkFunc_LUGHFirmup  Waiting SDCardInsert... 
+0x001904e4: %s(%d) invalid slot NG!
+0x001a4bcc: LughMng_StartMediaMount  MountIgnore(FTP MXFtrans) 
+0x001c5c04: A:/PRIVATE/AVCHD
+0x001c5c24: B:/PRIVATE/AVCHD
+0x001c5c38: D:/AVCHD
+0x001cd390: CheckType [MXF]
+0x001cd3a0: CheckType [AVCHD]
+0x001cd3c8:  %s == SLOTINF_INVALID 
+0x001cd3e4:  %s == SLOTINF_BUILTIN 
+0x001cd400:  %s == SLOTINF_SLOTA   
+0x001cd41c:  %s == SLOTINF_SLOTB   
+0x001cd438:  %s == SLOTINF_SDA     
+0x001cd454:  %s == SLOTINF_SDB     
+0x001cddc8:    Recmode Req [AVCHD] 
+0x001cfa7c: zSpecialMode_AVCHD
+0x001d0ce8: modeuibitrate
+0x001d6afc:  AVCHD CHAPTER
+0x001d6b0c:  AVCHD STATE 
+0x001d71b0: ERROR: sddom_FatDeviceSetup(SDDOM_SLOT_A)
+0x001d71e0: ERROR: sddom_FatDeviceSetup(SDDOM_SLOT_B)
+0x001dafa0:   RECORDER_E_MEDIA_F_AVCHD_ERROR:1
+0x001dafc4:   RECORDER_E_MEDIA_F_AVCHD_ERROR:0
+0x001e5574: [Mute OFF] vpath_codec_mute_count[%d] 
+0x001e559c: [Mute ON] vpath_codec_mute_count[%d] 
+0x001e5c04: [Mute OFF] IsMuteChangeFrameRateAVCHD 
+0x001e5c2c: [Mute ON] IsMuteChangeFrameRateAVCHD 
+0x001e5c58: __ConvMXFFrameRateSetting : %d
+0x001e8810: LOG_HDMI_FORMATCHANGE
+0x001e8828: LOG_HDMI_ON_REQ
+0x001e9858: SDI_HDMI_ON_REQ
+0x001e986c: SDI_HDMI_OFF_REQ
+0x001ea67c: vpath_codec_mute_count[0]:%d
+0x001ea69c: vpath_codec_mute_count[1]:%d
+0x001ea6bc: vpath_codec_mute_count[2]:%d
+0x001ea824: IsMuteChangeFrameRateAVCHD:%d
+0x001f53b4: %s set Type8A VideoBitrate      = 0x%x
+0x001fa820: %s(%d) invalid slot NG!
+0x001ff5a8: _sdioInitializeSDCard2nd
+0x001ff68c: %s(%d) _sdioInitializeSDCard2nd() NG!
+0x00205ecc: :/AVCHD/
+0x00205ed8: :/PRIVATE/AVCHD/
+0x00205f80: NetMedia_IsSDcardBExist  drvletter[%c] isnot SDcardB.
+0x00206768: NetMedia_InitMediaMount  SDcardB Drive notexist -> bitoff
+0x002067dc: NetMedia_InitMediaMount  SDcardA notInsert -> bitoff
+0x00206814: NetMedia_InitMediaMount  SDcardB notInsert -> bitoff
+0x0020684c: NetMedia_InitMediaMount  AVCHD Disable -> bitoff
+0x00221084: NET_FILETYPE_MXF
+0x00221b88: NETERR_MXF_DATERR
+0x002220bc: SDcard AccessLamp       %s(%d)  
+0x0022dd14: FTPMng_MXFTransfer  MXF unavailable. 
+0x0022e8c4: FtpMng_TransferInit_Select  ignored. filetypeMXF(0x%08x) 
+0x0022f528: FtpMng_TrnsMTS  index:%d  AVCHD[%d] GetContentInfo fail.
+0x0023b5f0:  HDMI :%d
+0x0023b61c:  MXF  :%d
+0x002613b0: NSMng_GetIndexPointer  AVCHD[%d] indexErr(%0x%x)
+0x0026222c:  [DMS] dms_cmd_Start:MODE_COMMIF_INDEXFORMAT_AVCHD
+0x0026468c: %c:/PRIVATE/AVCHD/BDMV/STREAM/%05d.MTS
+0x002646b4: %c:/AVCHD/BDMV/STREAM/%05d.MTS
+0x00265f10: [LUGHIF] lughifSDIOInit: SddomLUGHInitialize error! slot=[%d] 
+0x0028300c:   avgBitrate[0x%lx]
+0x00283830: AACBitrate [%d]
+0x002960c0:  addr_codec:0x%08x, addr_disc:0x%08x(free:0x%08x)
+0x0029cee4: AVCHD mountSts : %d 
+0x0029e8c0: net_GetAVCHDFileSize  filenum:%d >= num_of_items:%d 
+0x0029f144: net_GetAVCHDNumOfItems  num_of_items:%d illegal! (over50)
+0x002da924: AVCHDTN/THUMB.TID
+0x002dad98: AVCHDTN/THUMB.TDT
+0x002dae6c: AVCHDTN
+0x002debbc: INF:AVCHD Info Error
+0x002df664: ERR: Invalid AVCHD module
+0x002e00b0: INF:Bitrate %02X  Hsize %02X
+0x002e0fec: INF:make AVCHD dir & files
+0x002f18d4: QIF:Audio Ill-codec
+0x002f6100:  ERROR vicp_field_info__GetPullDownInfo() in MXF_RecControl 
+0x002f6404:  ERROR vicp_field_info__GetPullDownInfo() in MXF_RecControl 
+0x002f6590:  ERROR vicp_field_info__GetPullDownInfo() in MXF_RecControl 
+0x002f670c:  ERROR vicp_field_info__GetPullDownInfo() in MXF_RecControl 
+0x002f687c:  ERROR vicp_field_info__GetPullDownInfo() in MXF_RecControl 
+0x002f6aa4:  ERROR vicp_field_info__GetPullDownInfo() in MXF_RecControl 
+0x00316ecc: AVCHD-%04d
+0x003313bc: TRIC : Enc : AVCHD descriptor 60i/AC3/2ch
+0x00331402: 3-TRIC : Enc : AVCHD descriptor 60i/AC3/5_1ch
+0x00331434: TRIC : Enc : AVCHD descriptor 60i/LPCM/2ch
+0x00331474: TRIC : Enc : AVCHD descriptor 50i/AC3/2ch
+0x003314a8: TRIC : Enc : AVCHD descriptor 50i/AC3/5_1ch
+0x003314dc: TRIC : Enc : AVCHD descriptor 50i/LPCM/2ch
+0x00331508: TRIC : Enc : AVCHD descriptor 24p/AC3/2ch
+0x00331538: TRIC : Enc : AVCHD descriptor 24p/AC3/5_1ch
+0x00331964: TRIC : Enc : AVCHD descriptor 24p/LPCM/2ch
+0x003319c0: TRIC : Enc : AVCHD descriptor 60p/AC3/2ch
+0x003319fa: 3-TRIC : Enc : AVCHD descriptor 60p/AC3/5_1ch
+0x00331a30: TRIC : Enc : AVCHD descriptor 60p/LPCM/2ch
+0x00331a5e: RPTRIC : Enc : AVCHD descriptor 50p/AC3/2ch
+0x00331a94: TRIC : Enc : AVCHD descriptor 50p/AC3/5_1ch
+0x00331ac4: TRIC : Enc : AVCHD descriptor 50p/LPCM/2ch
+0x00331f44: TRIC : Enc : AVCHD descriptor BitRate13_7
+0x00331f77: cTRIC : Enc : AVCHD descriptor BitRate18_0
+0x00331fa8: TRIC : Enc : AVCHD descriptor BitRate24_0
+0x00331fd4: TRIC : Enc : AVCHD descriptor BitRate28_0
+0x00332718: TRIC : SmacEncWorkMemSet_AVCHD
+0x00332b94: TRIC : Enc : AVCHD : MBI_BUFF_ADDR      [0x%08x]
+0x00332bcc: TRIC : Enc : AVCHD : BIN_BUFF_ADDR      [0x%08x]
+0x00332c08: TRIC : Enc : AVCHD : PCM_BUFF_ADDR      [0x%08x]
+0x00332c44: TRIC : Enc : AVCHD : AES_BUFF16_ADDR    [0x%08x]
+0x00332c78: TRIC : Enc : AVCHD : AMU_WORK_ADDR      [0x%08x]
+0x00332cac: TRIC : Enc : AVCHD : END_ADDR           [0x%08x]
+0x00333914: TRIC : SmacDecWorkMemSet_AVCHD
+0x00333938: TRIC : Dec : AVCHD : VDEC_SET_ADDR      [0x%08x]
+0x0033396c: TRIC : Dec : AVCHD : SLICE_PARAM_ADDR   [0x%08x]
+0x00333da0: TRIC : Dec : AVCHD : MBI_BUFF_ADDR      [0x%08x]
+0x00333ddc: TRIC : Dec : AVCHD : BIN_BUFF_ADDR      [0x%08x]
+0x00333e18: TRIC : Dec : AVCHD : PcmArea --> EncWorkArea
+0x00333e48: TRIC : Dec : AVCHD : PCM_BUFF_ADDR      [0x%08x]
+0x00333e84: TRIC : Dec : AVCHD : AES_BUFF16_ADDR    [0x%08x]
+0x00333eb8: TRIC : Dec : AVCHD : AMU_WORK_ADDR      [0x%08x]
+0x00333eec: TRIC : Dec : AVCHD : VDEC_UDTA_BUFF_ADDR[0x%08x]
+0x00333f20: TRIC : Dec : AVCHD : END_ADDR           [0x%08x]
+0x00335514: TRIC :ERR ScodecErrFlag[0x%08x]
+0x00353648: INF:Create Face Jump List AVCHD NG(SceneList)
+0x00360b14: AVCHDTN
+0x00360f94: INF:Create Day List AVCHD NG
+0x00361010: INF:Create Snap Shot List AVCHD NG(SceneList)
+0x00370db4:  bitrate        = %d (%s=%d, %s=%d, %s=%d, %s=%d, %s=%d, %s=%d)
+0x0057eef0: //////////HDMI-LOG:0x%02x%02x %s
+0x0057f320: zSpecialMode_AVCHD
+0x005802c8: HOME-REC_MODE_AVCHD
+0x00581cbc: AVCHDVIEW-AVCHDVIEW_MAIN
+0x00581cd8: AVCHDVIEW-AVCHDVIEW_SUB
+0x00582ee0: PBEDIT_WEBSERVICE_UPLOAD-PBEDIT_WEBSERVICE_UPLOAD_TIMEERR_AVCHD
+0x00582f20: PBEDIT_WEBSERVICE_UPLOAD-PBEDIT_WEBSERVICE_UPLOAD_SIZEERR_AVCHD
+0x00583b44: MOVIERECMODE_SETTING-MOVIERECMODE_SETTING_AVCHD
+0x005843b8: HDMICONTROL_SETTING-HDMICONTROL_SETTING_MAIN
+0x005843e8: HDMI_STATUS-HDMI_STATUS_MAIN
+0x00584824: DATACODE_SETTING-DATACODE_SETTING_AVCHD
+0x00586c1c: AVCHD_REPAIR-AVCHD_REPAIR_STARTCHECK_MAIN
+0x00586c48: AVCHD_REPAIR-AVCHD_REPAIR_STARTCHECK_SUB
+0x00586c74: AVCHD_REPAIR-AVCHD_REPAIR_EXEC
+0x00586c94: AVCHD_REPAIR-AVCHD_REPAIR_END
+0x00586cb4: AVCHD_REPAIR-AVCHD_REPAIR_CANCEL_CHECK
+0x005878e0: HDMI_SET-HDMI_SET_MAIN
+0x005878f8: HDMI_TC_SET-HDMI_TC_SET_MAIN
+0x00589a70:  AVCHD FLAT 
+0x00589a80:  AVCHD DATE 
+0x00589a90:  AVCHD THEMA 
+0x00589aa0:  AVCHD SNAP 
+0x00589ab0:  AVCHD BABY 
+0x0058b5c8: [ui]Media@AVCHD >>> [init]
+0x0058b5e4: [ui]Media@AVCHD >>> [waiting Idle]
+0x0058b608: [ui]Media@AVCHD >>> [Idle]
+0x0058b624: [ui]Media@AVCHD >>> [waiting Index]
+0x0058b648: [ui]Media@AVCHD >>> [index]
+0x0058b664: [ui]Media@AVCHD >>> [wait ImegaeCashClear]
+0x0058b690: [ui]Media@AVCHD >>> [ctrl play]
+0x0058b6b0: [ui]Media@AVCHD >>> [PAGEJUMP]
+0x0058b6d0: [ui]Media@AVCHD >>> [PAGEJUMP SelectIndex]
+0x0058b6fc: [ui]Media@AVCHD >>> [select index]
+0x0058b798: [ui]Media@AVCHD >>> [edit index]
+0x0058ced0: CHG SLOT [0x%x] %d[ms] 
+0x0058efbc: SDcard CoverOpen Detected!!
+0x0058efd8: SDcard NotDetectedFlg ON!!
+0x0058f010: SDcard CoverClosed!!
+0x0058f028: SDcard Insert/Delete!!
+0x0058f040: SDcard NotDetectedFlg OFF!!
+0x0058f97c: MEDIA[%c] AVCHDMountComplete.
+0x00659048: PBEDIT_WEBSERVICE_UPLOAD-PBEDIT_WEBSERVICE_UPLOAD_SCENESELECT_AVCHD
+0x0070d102: HDMI Initialize
+0x0070d126: HDMI Task Start
+0x0070d23b: Wait for RecorderSystem. SDI??? or HDMI???
+0x0070d34f: Int Enable HDMI interrupt
+0x0070d369: Int Disable HDMI interrupt
+0x0070d88b: HDMI Monitor
+0x0070da18: HDMI COMPLIANCE MODE!!!!!
+0x0070dd86: Enable HDMI TC
+0x0070dd95: Disable HDMI TC
+0x00714787: DispGp_SDCard_PasswordSetting
+0x0071583e: DispGp_SDCard_PasswordSetting_cancel
+0x00718bd5: DispGp_SDCard_PasswordSetting_curdown
+0x0071b1cb: DispGp_SDCard_PasswordSetting_curup
+0x0071f737: DispGp_MV_Org_Index_MP4_slotselect
+0x0071f75a: DispGp_CPEasySetGAMMA_slotselect
+0x0071f77b: DispGp_ABB_slotselect
+0x0071f791: DispGp_MC_WB_slotselect
+0x0071f7a9: DispGp_CPEasySetWB_slotselect
+0x0071f7c7: DispGp_CPDataStoreMenuCP_slotselect
+0x0071f7eb: DispGp_CameraDataStoreMenuCP_slotselect
+0x0071f813: DispGp_CPDataReCallMenuCP_slotselect
+0x0071f838: DispGp_CameraDataRecallMenuCP_slotselect
+0x0071f861: DispGp_MetaDataLoad_slotselect
+0x0071f880: DispGp_MetaDataCode_slotselect
+0x0071f89f: DispGp_Language_slotselect
+0x0071f8ba: DispGp_CpRename_slotselect
+0x0071f8d5: DispGp_DateTime_slotselect
+0x0071f8f0: DispGp_TimeZone_slotselect
+0x0071f90b: DispGp_MC_RecPause_slotselect
+0x0071f929: DispGp_TimeCodeSetting_slotselect
+0x0071f94b: DispGp_UserBitSetting_slotselect
+0x0071f96c: DispGp_GenLock_slotselect
+0x0071f986: DispGp_AllDel_slotselect
+0x0071f99f: DispGp_AllStillDel_slotselect
+0x0071f9bd: DispGp_LastClipDel_slotselect
+0x0071f9db: DispGp_WLANFuncSel_slotselect
+0x0071f9f9: DispGp_AssignButtonSel_slotselect
+0x0071fa1b: DispGp_AllOKCancel_slotselect
+0x0071fa39: DispGp_Magn_slotselect
+0x0071fa50: DispGp_Gain_slotselect
+0x0071fa67: DispGp_Clip_slotselect
+0x0071fa7e: DispGp_CertificationMarkDisp_slotselect
+0x0071faa6: DispGp_StatusDisp_slotselect
+0x0071fac3: DispGp_LcdCvfSetup_slotselect
+0x0071fae1: DispGp_AllFTPTransfer_slotselect
+0x0071fb02: DispGp_PeriIllumiCorrect_slotselect
+0x0071fb26: DispGp_CpProtect_slotselect
+0x0071fb42: DispGp_OpticalISSet_slotselect
+0x0071fb61: DispGp_HMReset_slotselect
+0x0071fb7b: DispGp_OpticalISReset_slotselect
+0x0071fb9c: DispGp_CameraReset_slotselect
+0x0071fbba: DispGp_AllReset_slotselect
+0x0071fbd5: DispGp_AssignReset_slotselect
+0x0071fbf3: DispGp_CpReset_slotselect
+0x0071fc0d: DispGp_ClipNumberPreset_slotselect
+0x0071fc30: DispGp_MediaInit_slotselect
+0x0071fc4c: DispGp_Custom_Menu_slotselect
+0x0071fc6a: DispGp_CameraDataStoreMenu_slotselect
+0x0071fc90: DispGp_CameraDataRecallMenu_slotselect
+0x0071fcb7: DispGp_MainMenu_slotselect
+0x0071fcd2: DispGp_MIC_Lv_slotselect
+0x0071fceb: DispGp_MultiClipDownConv_slotselect
+0x0071fd0f: DispGp_MV_NG_Index_slotselect
+0x0071fd2d: DispGp_MV_OK_Index_slotselect
+0x0071fd4b: DispGp_MV_Expand_Index_slotselect
+0x0071fd6d: DispGp_MV_Org_Index_slotselect
+0x0071fd8c: DispGp_SV_Org_Index_slotselect
+0x0071fdab: DispGp_MV_ShotListOrg_Index_slotselect
+0x0071fdd2: DispGp_MV_ShotMark_Index_slotselect
+0x0071fdf6: DispGp_SelectIndex_slotselect
+0x0071fe14: DispGp_ClipTitlePrefix_slotselect
+0x0071fe36: DispGp_MV_MoviePlay_slotselect
+0x0071fe55: DispGp_SV_StillPlay_slotselect
+0x0071fe74: DispGp_AllOKCopy_slotselect
+0x0071fe90: DispGp_AllCopy_slotselect
+0x00720ad8: DispGp_SDCard_PasswordSetting_set
+0x007228ee: DispGp_SDCard_PasswordSetting_curleft
+0x007239dd: DispGp_SDCard_PasswordSetting_curright
+0x00725031: DispGp_SDCard_PasswordSetting_menu
+0x0072a1e0: %c:/AVCHD/BDMV
+0x0072f574: sbs_send_block(slot:%d cmd:%d arg:0x%x resp:%d addr:0x%x blknum:%d resp:0x%x) start
+0x0072fcab:  modeuibitrate [ avchd | mp4 ] [ M28_1920_1080_LP ]
+0x0072ff5f:   modeuirectypemedia [xx] 0:NONE 1:STILL 2:MP4 3:MXF 4:AVCHD 
+0x00741300: A:/PRIVATE/AVCHD/BDMV/CLIPINF
+0x00741332: B:/PRIVATE/AVCHD/BDMV/CLIPINF
+0x00741364: D:/AVCHD/BDMV/CLIPINF
+0x00741396: A:/PRIVATE/AVCHD/BDMV/PLAYLIST
+0x007413c8: B:/PRIVATE/AVCHD/BDMV/PLAYLIST
+0x007413fa: D:/AVCHD/BDMV/PLAYLIST
+0x0074142c: A:/PRIVATE/AVCHD/BDMV/STREAM
+0x0074145e: B:/PRIVATE/AVCHD/BDMV/STREAM
+0x00741490: D:/AVCHD/BDMV/STREAM
+0x007414c2: A:/PRIVATE/AVCHD/CANON
+0x007414f4: B:/PRIVATE/AVCHD/CANON
+0x00741526: D:/AVCHD/CANON
+0x00741f40:  BUF:BUFCHK addr_codec:0x%08x, addr_disc:0x%08x(free:0x%08x),free_rate:%d
+0x00748950: FtpMng_TransferInit_All  AVCHD GetTotalFileCount Fail cnt[%d] media[%d]
+0x00748acc: index:%d  AVCHD[%d] num_of_items:%d is illegal! calibrated -> 1 
+0x009aecb0: <img id="ID1403" class="slot" src="images/SlotSn.gif" width="96" height="60">
+0x009b8536: mediaIconMap=["BTN_ID1203","BTN_ID1207"],mediaImgMap={"Mem. Card A":"./images/PSDa.gif","Mem. Card B":"./images/PSDb.gif","Built-in Mem.":"./images/PMEM.gif","Mem. Card":"./images/PSD.gif",MP4:"./images/PMP4_n.gif",AVCHD:"./images/PACD_n.gif",Photo:"./images/PP_n.gif"},mediaImgMapMobile={"Mem. Card A":"./images/SSDa.gif","Mem. Card B":"./images/SSDb.gif","Built-in Mem.":"./images/SMEM.gif","Mem. Card":"./images/SSD.gif",MP4:"./images/SMP4_n.gif",AVCHD:"./images/SACD_n.gif",Photo:"./images/SP_n.gif"},
+0x009ba74b: "./images/S":"./images/P",d="Mem. Card A"===m[a].name?d+"Sa":"Mem. Card B"===m[a].name?d+"Sb":"Built-in Mem."===m[a].name?d+"M":d+"Sd",d="AVCHD"===e[a][b].name?d+"ACD_n.gif":"Photo"===e[a][b].name?d+"P_n.gif":d+"MP4_n.gif";c.src=d;var c=common.get(objMap[10]),d=common.get(objMap[12]),f=common.get(objMap[17]);1==e.length?(c.className="OneStorage",f.className="OneStorage"):2==e.length?(c.className="TwoStorage",f.className="TwoStorage"):(c.className="",f.className="");2==e[g].length?(c.className+=" TwoFormat",
+0x009ba94c: d.className="TwoFormat"):3==e[g].length?(c.className+=" ThreeFormat",d.className="ThreeFormat"):(c.className+="",d.className="")},getChildInfoCallback:function(a){var b=!1,c=null,d="";if(0!==a.matches&&(1==a.matches%prop.thumb.max&&n==Math.ceil(a.matches/prop.thumb.max)-1?c=a.objInfo:1<a.matches&&(c=a.objInfo[0]),a.startNum==C)){if("mp4"===c.objType.toLowerCase())d="MP4";else if("avchd"===c.objType.toLowerCase())d="AVCHD",b=!0;else if("jpeg"===c.objType.toLowerCase())d="Photo";else return;if(d===
+0x009bb547: 160,120,h,y,1);b=1;"Photo"==e[g][f].name?b=0:"AVCHD"==e[g][f].name&&(b=2);k.href="player";if(common.Browser==BrowserType.MOBILE_SAFARI||common.Browser==BrowserType.ANDROID)k.href+="_m";k.href+=".htm?stgId\x3d"+m[g].stgId+"\x26containerId\x3d"+a+"\x26thumbIndex\x3d"+parseInt(c+n*prop.thumb.max,10)+"\x26matches\x3d"+s+"\x26type\x3d"+b+"\x26cName\x3d"+B.innerHTML+"\x26lang\x3d"+t+"\x26mode\x3d"+x;z.id="a"+c;p[c]=k.href;a=9;if(common.Browser==BrowserType.MOBILE_SAFARI||common.Browser==BrowserType.ANDROID)a=
+0x009bd4f8: disabled:["oneshot","pushauto","aflock","afmode"]},ID1230:{type:"ctrl",subType:"pushauto",advanced:!0,metadata:!1,basic:!1,uri:"/api/cam/drivelens",params:{ai:"push"},disabled:["oneshot","pushauto","aflock"]},ID1231:{type:"ctrl",subType:"afmode",advanced:!0,metadata:!1,basic:!1,uri:"/api/cam/drivelens",params:{sw:"afmode"}},ID1403:{type:"ctrl",subType:"slot",advanced:!0,metadata:!1,basic:!1,uri:"/api/cam/rec",params:{cmd:"slot"}},ID1224:{type:"ctrl",subType:"rec",advanced:!0,metadata:!1,basic:!0,
+0x009c0eab: recStbyBTN:def.img.stby,recPlsRecMXFRec:"./images/PlsRec.gif",recPlsRecMXFStby:"./images/PlsStby.gif",recPlsRecMP4Rec:"./images/PlsStby.gif",recPlsRecMP4Stby:"./images/PlsStby.gif",recMP4Rec:"./images/Mp4Rs_n.gif",recMP4Stby:"./images/Mp4Rs_n.gif",recPlsRec:"./images/Pls_Rec.gif",recPlsStby:"./images/Pls_Stby.gif",recPreRecPlsRec:"./images/PPreRec.gif",recPreRecPlsStby:"./images/PPreStby.gif",recContRecVrtuRec:"./images/CVRec.gif",recContRecVrtuStby:"./images/C_VStby.gif",recContStbyVrtuStby:"./images/CVStby.gif",
+0x009c87bc: function(a){r.prototype.init.apply(this);a&&(this.cbFunc=common.copyHash({rec:function(a){E(a)}},this.cbFunc))}}).apply(z.prototype);var A=function(a){var b="D"==a.slice(-1),f=b?a.slice(0,-1):a,c;a="ID1901_";switch(f){case "Rec":case "PreRec":case "FrmRecStby":case "FrmRec":case "IntRecStby":case "IntRec":case "SFRec":case "PlsRec":case "PlsRecMP4Rec":case "MP4Rec":case "PreRecPlsRec":c=common.createImgElement("rec"+f);c.unshift(common.createImgElement("recRecICON")[0]);a+="r_";break;case "Stby":case "PreRecStby":case "FrmStby":case "IntStby":case "SFStby":case "PlsStby":case "PlsRecMXFRec":case "PlsRecMXFStby":case "PlsRecMP4Stby":case "PreRecPlsStby":case "ContRecVrtuStby":case "ContStbyVrtuStby":case "MP4Stby":case "ContRecVrtuRec":c=
+0x009c8aa8: common.createImgElement("rec"+f);break;case "off":c=[],a+="o_"}b&&(c.unshift(common.createImgElement("recDoubleICON")[0]),a+="d_");b=0;for(f=c.length;3>b;b++){var g=common.get("ID1901_"+(b+1));b<f&&(g.src=c[b].src);g.className=a+(b+1)}common.show("ID1901")},E=function(a){var b=common.get("ID1224");switch("D"==a.slice(-1)?a.slice(0,-1):a){case "Stby":case "PreRecStby":case "FrmStby":case "IntStby":case "SFStby":case "off":case "PlsStby":case "PreRecPlsStby":case "ContRecVrtuStby":case "ContStbyVrtuStby":case "PlsRecMXFStby":case "PlsRecMP4Stby":case "PlsRecMP4Rec":case "MP4Rec":case "MP4Stby":b.src=
+0x009c8d06: common.changeImgPath(IMG_MAP.recStbyBTN,currentLock.isLock());break;case "Rec":case "PreRec":case "FrmRecStby":case "FrmRec":case "IntRecStby":case "IntRec":case "SFRec":case "PlsRec":case "PlsRecMXFRec":case "PreRecPlsRec":case "ContRecVrtuRec":b.src=common.changeImgPath(IMG_MAP.recRecBTN,currentLock.isLock())}},D=function(a,b,c){b?(common.show(a),common.show(a+"_1")):c?(common.show(a),common.hide(a+"_1")):common.hide(a)},k=function(a,b){var c,d;if(-1==b)for(d=3;5>=d;d++)c=common.get(a+"_"+d),c.src=
+0x00b187c4: PBEDIT_WEBSERVICE_UPLOAD-PBEDIT_WEBSERVICE_UPLOAD_SCENESELECT_AVCHD
+0x00c77074: QIF:codecid=%x, audiotype=%x, hsize=%x, TSRecordingRate=0x%08x, Pflag=%02x%02x%02x%02x, level_dic=%02x
+0x00e9543c: HDMI Status
+0x00e95448: Control for HDMI
+0x00e97550: DOUBLE SLOT RECORDING
+0x00e97668: AVCHD/MP4 recording up to 59.94P
+0x00e97794: AVCHD/MP4 recording up to 50.00P
+0x00e97fc4: AVCHD discs cannot include MXP scenes
+0x00e97fec: Cannot create AVCHD discs that include
+0x00e98934: HDMI 1080p Output
+0x00e9ad0c: Recordings are in AVCHD (HD).
+0x00e9ad94: Recordings are in AVCHD (HD).
+0x00e9add0: Recordings are in AVCHD (HD),
+0x00e9b6d8: Convert AVCHD
+0x00e9ba2c: AVCHD movies are ideal for
+0x00e9c130: AVCHD format only.
+0x00e9c370: Play back the AVCHD and MP4 movies
+0x00e9c8dc: AVCHD format only.
+0x00e9d168: AVCHD+MP4 DUAL RECORDING
+0x00e9d184: Record both AVCHD for HDTV
+0x00e9d688: AVCHD movies are ideal for
+0x00e9de88: HD/SD-SDI & HDMI
+0x00e9dec0: HDMI Output
+0x00e9decc: HDMI Time Code
+0x00ebda20: set scodec2main irq: initcmp(slot%d)
+0x00ebe494: sys_format:AVCHD
+0x00ebe4a8: sys_bitrate:13.7Mbps
+0x00ebe4c0: sys_bitrate:18Mbps
+0x00ebe4d4: sys_bitrate:24Mbps
+0x00ebe4e8: sys_bitrate:28Mbps
+0x00ebe5dc: bitrate: %ld, %ld, %ld
+0x00ebe738: aes_bitrate: %d
+0x00ebe7e4: INIT DRAM_SLOT_AV_PTS_GAP:%x
+0x00ebe804: DRAM_SLOT_AV_PTS_GAP:%x
+0x00ebeb6c: start acodec program load!
+0x00ebeccc: slot area clear zero complete!
+0x00ebed34: set scodec2main irq: idle
+0x00ec04d5:  dec_fno=%d, disp_fno=%d,  DPBsize=%d, slot_state=%d 
+0x00ec0d90: [ERROR]:AVCHD PCM Overrun AOUT address
+0x00ec14c8: [ERROR]: acodec control parameter overflow!
+0x00ec2a88: <SysFormat> and <AVCHD> and <param_number_bframes==0> is not support
+0x00ec3798: Error:cpb_bitrate is wrong.
+0x00ec4198: ######## vin_slot:%d, mode:%x
+0x00ec41ec: #### Black Draw Current slot:%d 
+0x00ec4298: #### Black Draw Reduct  slot:%d 
+0x017f29dd: NIF_GETMXFDAT
+0x017f550d: D:/AVCHD
+0x017f5516: A:/PRIVATE/AVCHD
+0x017f5527: B:/PRIVATE/AVCHD
+0x017f77e0: GRAYOUTRSN_DEFINDX_MXF
+0x017f8bcd: NTMEMID_CMN_MXFENDTRNS
+0x017f8be4: NTMEMID_CMN_MXFFILEDAT
+0x017f8c33: NTMEMID_CMN_FTP_MXF_SCENE_LIST
+0x017f8e86: STSFTP_TRNSMXF
+0x017f984f: Impossibile cambiare slot scheda SD
+0x017f9e43: Cannot switch SD card slots
+0x017fb086: FA HDMI LUT Menu Setting <Type>...
+0x017fb7a2: FA Set HDMI Output Menu<Type>...
+0x017fb999: SetHDMISetting
+0x017fb9a8: SetHDMILUTSetting
+0x017fca4c: FA Set Audio HDMI CH <Type>...
+0x017fce35: FA Set Forced MXF+MP4 RecChannel<Type>...
+0x017fd193: SetAudioHDMICHSetting
+0x017fd387: FA HDMI Dump<Type>...
+0x017fd39d: FA HDMI FixOutput<Type>...
+0x017fd3e0: FA Force HDMI Output<Param>...
+0x017fd455: FA HDMI CEC Check...
+0x017fd46a: FA HDMI Connection Check...
+0x017fd4cd: FA HDMI Get Current VideoFormat...
+0x017fd4f0: FA HDMI Get Current AudioFormat...
+0x017fd513: FA HDMI Reset...
+0x017fd535: DumpHDMIData
+0x017fd5b1: CheckHDMIConnection
+0x017fd5c5: ResetHDMIConnection
+0x017fd603: CheckHDMICECFunction
+0x017fd618: OutputFixHDMIFormat
+0x017fd62c: GetHDMIVideoOutFormat
+0x017fd642: GetHDMIAudioOutFormat
+0x017fd658: ForceHDMIOutput
+0x017fdfbe: FA Delete AVCHD ManageFiles<Type>...
+0x017fe1d4: DeleteAVCHDManageFile
+0x017ffed7: HDMI Initialize
+0x017ffefb: HDMI Task Start
+0x01800010: Wait for RecorderSystem. SDI??? or HDMI???
+0x01800124: Int Enable HDMI interrupt
+0x0180013e: Int Disable HDMI interrupt
+0x01800660: HDMI Monitor
+0x018007ed: HDMI COMPLIANCE MODE!!!!!
+0x01800b5b: Enable HDMI TC
+0x01800b6a: Disable HDMI TC
+0x0180754a: DispGp_SDCard_PasswordSetting
+0x018085f5: DispGp_SDCard_PasswordSetting_cancel
+0x0180b98c: DispGp_SDCard_PasswordSetting_curdown
+0x0180df6b: DispGp_SDCard_PasswordSetting_curup
+0x018124d7: DispGp_MV_Org_Index_MP4_slotselect
+0x018124fa: DispGp_CPEasySetGAMMA_slotselect
+0x0181251b: DispGp_ABB_slotselect
+0x01812531: DispGp_MC_WB_slotselect
+0x01812549: DispGp_CPEasySetWB_slotselect
+0x01812567: DispGp_CPDataStoreMenuCP_slotselect
+0x0181258b: DispGp_CameraDataStoreMenuCP_slotselect
+0x018125b3: DispGp_CPDataReCallMenuCP_slotselect
+0x018125d8: DispGp_CameraDataRecallMenuCP_slotselect
+0x01812601: DispGp_MetaDataLoad_slotselect
+0x01812620: DispGp_MetaDataCode_slotselect
+0x0181263f: DispGp_Language_slotselect
+0x0181265a: DispGp_CpRename_slotselect
+0x01812675: DispGp_DateTime_slotselect
+0x01812690: DispGp_TimeZone_slotselect
+0x018126ab: DispGp_MC_RecPause_slotselect
+0x018126c9: DispGp_TimeCodeSetting_slotselect
+0x018126eb: DispGp_UserBitSetting_slotselect
+0x0181270c: DispGp_GenLock_slotselect
+0x01812726: DispGp_AllDel_slotselect
+0x0181273f: DispGp_AllStillDel_slotselect
+0x0181275d: DispGp_LastClipDel_slotselect
+0x0181277b: DispGp_WLANFuncSel_slotselect
+0x01812799: DispGp_AssignButtonSel_slotselect
+0x018127bb: DispGp_AllOKCancel_slotselect
+0x018127d9: DispGp_Magn_slotselect
+0x018127f0: DispGp_Gain_slotselect
+0x01812807: DispGp_Clip_slotselect
+0x0181281e: DispGp_CertificationMarkDisp_slotselect
+0x01812846: DispGp_StatusDisp_slotselect
+0x01812863: DispGp_LcdCvfSetup_slotselect
+0x01812881: DispGp_AllFTPTransfer_slotselect
+0x018128a2: DispGp_PeriIllumiCorrect_slotselect
+0x018128c6: DispGp_CpProtect_slotselect
+0x018128e2: DispGp_OpticalISSet_slotselect
+0x01812901: DispGp_HMReset_slotselect
+0x0181291b: DispGp_OpticalISReset_slotselect
+0x0181293c: DispGp_CameraReset_slotselect
+0x0181295a: DispGp_AllReset_slotselect
+0x01812975: DispGp_AssignReset_slotselect
+0x01812993: DispGp_CpReset_slotselect
+0x018129ad: DispGp_ClipNumberPreset_slotselect
+0x018129d0: DispGp_MediaInit_slotselect
+0x018129ec: DispGp_Custom_Menu_slotselect
+0x01812a0a: DispGp_CameraDataStoreMenu_slotselect
+0x01812a30: DispGp_CameraDataRecallMenu_slotselect
+0x01812a57: DispGp_MainMenu_slotselect
+0x01812a72: DispGp_MIC_Lv_slotselect
+0x01812a8b: DispGp_MultiClipDownConv_slotselect
+0x01812aaf: DispGp_MV_NG_Index_slotselect
+0x01812acd: DispGp_MV_OK_Index_slotselect
+0x01812aeb: DispGp_MV_Expand_Index_slotselect
+0x01812b0d: DispGp_MV_Org_Index_slotselect
+0x01812b2c: DispGp_SV_Org_Index_slotselect
+0x01812b4b: DispGp_MV_ShotListOrg_Index_slotselect
+0x01812b72: DispGp_MV_ShotMark_Index_slotselect
+0x01812b96: DispGp_SelectIndex_slotselect
+0x01812bb4: DispGp_ClipTitlePrefix_slotselect
+0x01812bd6: DispGp_MV_MoviePlay_slotselect
+0x01812bf5: DispGp_SV_StillPlay_slotselect
+0x01812c14: DispGp_AllOKCopy_slotselect
+0x01812c30: DispGp_AllCopy_slotselect
+0x01813878: DispGp_SDCard_PasswordSetting_set
+0x0181568e: DispGp_SDCard_PasswordSetting_curleft
+0x0181677d: DispGp_SDCard_PasswordSetting_curright
+0x01817dd1: DispGp_SDCard_PasswordSetting_menu
+0x0181eeea: AVCHD_DOUBLEREC
+0x0181eefa: MXF_DOUBLEREC
+0x0181f075: HDMI_RECCOMMAND
+0x0181f0f3: HDMI_TIMECODE
+0x0181f1ba: AVCHD_ALWAYSREC_MODE
+0x0181f3eb: AVCHD_FRAMERATE
+0x0181f3fb: MXF_FRAMERATE
+0x0181f44a: MP4_BITRATE_RESOLUTION_WITHMXF
+0x0181f521: HDMI_LUT_SETTING
+0x0181f650: SDI2_HDMI
+0x0181f752: AUDIOOUTPUT_HDMI_CHANNEL
+0x0181fbb6: AVCHD_BITRATE_RESOLUTION
+0x0181fbcf: MXF_BITRATE_RESOLUTION
+0x0181fc64: AVCHD_ALWAYSREC_STARTSTOP
+0x0181ff67: HDMI_LUT_SELECT
+0x0182015c: HDMI_OUTPUT
+0x018201ce: AVCHD_RELAY
+0x018201da: MXF_RELAY
+0x0183f3a0: KEYID_PHY_SLOTSEL
+0x01978283: Media State slot B:
+0x01978297: Media State slot A:
+0x0197847c: SDCardDetCount:
+0x01979f44: SYS FBC bitrate[%d]
+0x0197a530: MXF Mount(B:) End(Time=%dmsec)
+0x0197a550: MXF Mount(B:) Start(Time=%dmsec)
+0x0197a574: MXF Mount(A:) End(Time=%dmsec)
+0x0197a594: MXF Mount(A:) Start(Time=%dmsec)
+0x0197c8fc: <<<<<<< Bitrate = %x RecSize = %x FrameRate = %x >>>>>>>
+0x0197c9ec: SYS FBC bitrate[%d]
+0x0197ca9c: HDMI_PLAY --- OFF
+0x0197cab0: HDMI_PLAY ON
+0x0197deec: E:/AVCHD/BDMV/STREAM/00000.MTS
+0x0197df0c: E:/AVCHD/BDMV/STREAM/00000.MTS
+0x0261c48d: Vinculado a MXF
+0x02626410: Determinado por MXF
+0x02628ab3: 'vel alterar slots do cart
+0x026291f0: Grav. em slot duplo
+0x0262a2d6: 5zany z MXF
+0x02631743: Come MXF
+0x026332c9: Quando il bitrate 
+0x02633d25: Operazione non valida#Impossibile cambiare slot scheda SD"Numero di Shot Mark gi
+0x026344a6: Reg. doppio slot
+0x026355eb: Durch MXF bestimmt
+0x02636e1b: Bitrate
+0x02636e23: Bitrate/Aufl
+0x02637112:  hrend einer Aufnahme#Wenn die Bitrate 50 Mbps ist, steht
+0x0263951b: # par MXF
+0x0263ed8f: SD Card%Try again from the clip index screen.
+0x0263f3dd: camcorder's password.'SD card's password changed to match the
+0x0263f41b: for the SD card. Enter the password currently set
+0x0263f44d: SD card's password erased.
+0x0263f468: Erase this SD card's password?
+0x0263f495: SD card's password set.
+0x0263f4ad: camcorder's password?(Set this SD card's password to match the
+0x0263f4fe: camcorder's password?(Set this SD card's password to match the
+0x0263f581: the [SD Card Password] setting.&Activate security mode again to change
+0x0263f70e: to your SD cards.'and SD card, which gives added security(You can set a password for the camcorder
+0x0263f875: SD Card Password
+0x0263f8a4: Linked to MXF
+0x02641366: the SD card.&Will quickly erase all data files from&This operation may take a few moments.
+0x026413c1: the SD card.#Will completely erase all data from
+0x02641b6d: SD card error
+0x02641b7b: Check the SD card
+0x02641b8d: No SD card
+0x02641bcb: Cannot switch SD card slots
+0x02642537: HDMI Status
+0x0264278d: HDMI LUT
+0x02642ab6: MXF(CF)+MP4
+0x02642ac4: MXF(CF)
+0x02642b33: HDMI Channels
+0x02642b92: MXF Channels
+0x02642bf7: HDMI&CF Card
+0x02642c62: HDMI Time Code
+0x02643a84: SD Card
+0x02645b60: //////////HDMI-LOG:0x%02x%02x %s
+0x02645b84: //////////HDMI-LOG:0x%02x%02x %s
+0x02645ba8: //////////HDMI-LOG:0x%02x%02x %s
+0x02645bcc: //////////HDMI-LOG:0x%02x%02x %s
+0x02645bf0: //////////HDMI-LOG:0x%02x%02x %s
+0x02645c14: //////////HDMI-LOG:0x%02x%02x %s
+0x02645c80: Disable HDMI TC
+0x02645c90: Enable HDMI TC
+0x02646af8: HDMI COMPLIANCE MODE!!!!!
+0x02646dac: HDMI Monitor
+0x02647344: Int Disable HDMI interrupt
+0x02647360: Int Enable HDMI interrupt
+0x026474a0: Wait for RecorderSystem. SDI??? or HDMI???
+0x02647618: HDMI Initialize
+0x02647648: HDMI Task Start
+0x02648998: Initialize Media - SD Card
+0x0264972c: Custom Display 2 - SD Card Status
+0x0264b008: SD Card
+0x0264d3e8: %c:/AVCHD/BDMV/STREAM/00000.MTS
+0x0264d408: %c:/AVCHD/BDMV/PLAYLIST/00000.MPL
+0x0264d42c: %c:/AVCHD/BDMV/CLIPINF/00000.CPI
+0x0264d450: %c:/AVCHD/BDMV/MOVIEOBJ.BDM
+0x0264d46c: %c:/AVCHD/BDMV/INDEX.BDM
+0x0264d4ac: %c:/AVCHD/BDMV/STREAM/00000.MTS
+0x0264d4d4: %c:/CANON/CEV/AVCHD/BDMV/STREAM/00000.MTS
+0x0264d500: %c:/AVCHD/BDMV/PLAYLIST/00000.MPL
+0x0264d52c: %c:/CANON/CEV/AVCHD/BDMV/PLAYLIST/00000.MPL
+0x0264d558: %c:/AVCHD/BDMV/CLIPINF/00000.CPI
+0x0264d584: %c:/CANON/CEV/AVCHD/BDMV/CLIPINF/00000.CPI
+0x0264d5b0: %c:/AVCHD/BDMV/MOVIEOBJ.BDM
+0x0264d5d4: %c:/CANON/CEV/AVCHD/BDMV/MOVIEOBJ.BDM
+0x0264d5fc: %c:/AVCHD/BDMV/INDEX.BDM
+0x0264d620: %c:/CANON/CEV/AVCHD/BDMV/INDEX.BDM
+0x0264d690: %c:/AVCHD/BDMV/STREAM
+0x0264d6f4: %c:/AVCHD/BDMV/PLAYLIST
+0x0264d758: %c:/AVCHD/BDMV/CLIPINF
+0x0264d7bc: %c:/AVCHD/BDMV/BACKUP
+0x0264d820: %c:/AVCHD/BDMV
+0x0264d87c: %c:/AVCHD
+0x02650718: MXFPath = %s
+0x02650a58: MXF[%d][%d] = %d
+0x02650a90: MXFPath = %s
+0x026515c8: %c:/AVCHD/CANONTHM
+0x026515dc: %c:/PRIVATE/AVCHD/CANONTHM
+0x026525f8: %c:/CANON/CEV/AVCHD
+0x02653b5c:  SDCard is Protect!!
+0x02653b74:  SDCard Not Mount !!
+0x02658408: IO_FPGA_ON_HDMI = %d 
+0x026584dc:         p4:ON_HDMI 
+0x02658618: Port ON_HDMI LOW. 
+0x02658634: Port ON_HDMI HI. 
+0x02658d20: HDMI_MUTE_ON
+0x02658d30: HDMI_MUTE_OFF
+0x02658d40: HDMI_MENU_1080_60P
+0x02658d54: HDMI_MENU_NORMAL
+0x02658d68: SDI2_HDMI_MENU_HD
+0x02658d7c: SDI2_HDMI_MENU_SD
+0x02658d90: SDI2_HDMI_MENU_OFF
+0x02658da4: HDMI_REQ_COMP
+0x02658db4: HDMI_REQ_RUN
+0x02658dc4: HDMI_REQ_GET
+0x02659024: HDMI_REQ_1080P_P
+0x026590d8: HDMI_REQ_480I_P
+0x026590e8: HDMI_REQ_480I_P43
+0x026590fc: HDMI_REQ_1080I_P
+0x02659110: HDMI_REQ_720P_P
+0x02659120: HDMI_REQ_480P_P
+0x02659130: HDMI_REQ_480P_P43
+0x02659144: HDMI_REQ_1080P
+0x026591f4: HDMI_REQ_480I
+0x02659204: HDMI_REQ_480I_43
+0x02659218: HDMI_REQ_1080I
+0x02659228: HDMI_REQ_720P
+0x02659238: HDMI_REQ_480P
+0x02659248: HDMI_REQ_480P_43
+0x02659270: HDMI_REQ_OFF
+0x026592ec: Diff(ADC2ch-HDMI) = %d
+0x02659304: Diff(ADC2ch-HDMI) = %d
+0x02659384: Diff(ADC4ch-HDMI) = %d
+0x0265939c: Diff(ADC2ch-HDMI) = %d
+0x0265943c: HDMI ON(PCM): 0x%x
+0x02659450: HDMI ON(AC3): 0x%x
+0x02659910: APROC HDMI ON DelayChg
+0x02659928: APROC HDMI ON UnmuteCnt%d
+0x02659bb0: HDMI_LEN: 0x%x
+0x02659bc0: HDMI_TOP: 0x%x
+0x0265aa70: SDcardSetWriteProtect
+0x0265ab44: SDcardGetSpeedClass
+0x0265ac50: SDcardGetAccessError
+0x0265ad2c: SDcardGetEraseTimeoutInfo
+0x0265ae04: SDcardGetEraseUnit
+0x0265af60: SDcardGetCid
+0x0265aff0: SDcardErase
+0x0265ec24:     [path] = PRIVATE/AVCHD...
+0x0265ef40:     [path]   : D:/PRIVATE/AVCHD...  or  PRIVATE/AVCHD...
+0x02662ca4: CMD13 error after CMD20(slot#%d)
+0x02662cc8: CMD20 error(slot#%d)
+0x02662ce0: CMD20 not supported(slot#%d)
+0x02662e10: fat_device_enter(SDIF slotB): error
+0x02662ec0: fat_device_enter(SDIF slotA): error
+0x02662f70: fat_device_enter(CF slot1): error
+0x0266301c: fat_device_enter(CF slot0): error
+0x02665a94: [GRPH]: Set codec sync ... force 1080, pb_ack_res = %s
+0x02669a34: FBC_MXF   
+0x02669b9c: AVCHD     
+0x0266f504: codec <command>
+0x0266f91c: MXFERR(%08x:%08x:%08x)
+0x026718d8:  [bitrate]illegal parameter 
+0x02672dd8: %s over SDcard limit
+0x02672df8: write size is over SDcard driver's limit NG!
+0x026737fc: %s over SDcard limit
+0x0267381c: write size is over SDcard driver's limit NG!
+0x02675808: [MXFByteCount]:  %08xH,%d
+0x026779c4: [Mode]C:codec_strm_size %d
+0x02677bec: [Mode]C:bitrate %d
+0x0268b484: MXF truncate error
+0x0268b498: MXF seek error
+0x0268b4a8: MXF cannot be reparable
+0x0268b4c0: MXF maybe reparable
+0x0268b4d4: MXF remove error
+0x0268b4e8: MXF close error
+0x0268b4f8: MXF write error
+0x0268b508: MXF read error
+0x0268b518: MXF rename error
+0x0268b52c: MXF create/open error
+0x0268d0d0: VicCardifInit using slot B Card
+0x02690964: drysh_fbc_codec__setup() Tsk_dryshell_entry
+0x02691c10: vb_pb:%d, vb_disp:%02d[%d], codec:%02d[%d], w:%03d, h:%03d
+0x02694b24: FMGR%d>===ReadSceneStart any MXFs have no data!
+0x026953fc: FMGR%d>===FBCApendStream start! MXF size in SIF Header = %08xH
+0x02695dbc: REC : No MXF
+0x02695df8: REC : Small MXF
+0x02696408: REC : No MXF
+0x02696444: REC : Small MXF
+0x02697318:  MXF destroy at ReadIpicture()! %08x - %08x.%08x.%08x.%08x
+0x02697354:  !!!!!!! MXF destroy at ReadIpicture() !!!!! %08x - %08x.%08x.%08x.%08x
+0x02697414:  MXF destroy at ReadMxf()! %08x - %08x.%08x.%08x.%08x
+0x0269744c:  !!!!!!! MXF destroy at ReadMxf() !!!!! %08x - %08x.%08x.%08x.%08x
+0x026974c4: FMGR%d>ReadMxf MXF is not opened !!!
+0x026977f0: FMGR%d>SeekMxf MXF is not opened !!!
+0x02697bec: FMGR%d>RepackMxf MXF is not opened !!!
+0x02697de8:  MXF destroy at AppendMxf()! %08x - %08x.%08x.%08x.%08x
+0x02697e24:  !!!!!!! MXF destroy at AppendMxf() !!!!! %08x - %08x.%08x.%08x.%08x
+0x02697e6c: FMGR%d>AppendMxf MXF is not opened !!!
+0x02697fa8:  MXF destroy at AppendMxf()! %08x - %08x.%08x.%08x.%08x
+0x02697fe4:  !!!!!!! MXF destroy at AppendMxf() !!!!! %08x - %08x.%08x.%08x.%08x
+0x0269802c: FMGR%d>AppendMxf MXF is not opened !!!
+0x026981f0:  MXF destroy at mxfs_renew_rip()! %08x.%08x.%08x.%08x
+0x02698228:  !!!!!!! MXF destroy at mxfs_renew_rip() !!!!! %08x.%08x.%08x.%08x
+0x0269826c:  MXF destroy at mxfs_renew_pp()! %08x.%08x.%08x.%08x
+0x026982a4:  !!!!!!! MXF destroy at mxfs_renew_pp() !!!!! %08x.%08x.%08x.%08x
+0x026a1c58: --- CF Err Log Sub Data SLOT B ---
+0x026a1d74: --- CF Err Log Sub Data SLOT A ---
+0x026a2228: --- SLOT B CF ATA Err Log Data ---
+0x026a22cc: media_slot_state:%x
+0x026a23d4: media_slot_state:%x
+0x026a24dc: media_slot_state:%x
+0x026a25e4: media_slot_state:%x
+0x026a26ec: media_slot_state:%x
+0x026a277c: --- SLOT B CF WARNING Err Log Data ---
+0x026a2c20: --- SLOT B CF Err Log Data ---
+0x026a30d0: --- SLOT A CF ATA Err Log Data ---
+0x026a3174: media_slot_state:%x
+0x026a327c: media_slot_state:%x
+0x026a3384: media_slot_state:%x
+0x026a348c: media_slot_state:%x
+0x026a3594: media_slot_state:%x
+0x026a3624: --- SLOT A CF WARNING Err Log Data ---
+0x026a3ac8: --- SLOT A CF Err Log Data ---
+0x026a3b38: media_state slotB:%x
+0x026a3b50: media_state slotA:%x
+0x026a3c30: media_state slotB:%x
+0x026a3c48: media_state slotA:%x
+0x026a3d28: media_state slotB:%x
+0x026a3d40: media_state slotA:%x
+0x026a3e20: media_state slotB:%x
+0x026a3e38: media_state slotA:%x
+0x026a3f18: media_state slotB:%x
+0x026a3f30: media_state slotA:%x
+0x026a41c0: SDCardDet:%x
+0x026a63a8: IO_FPGA_ON_HDMI_HI:
+0x026a63bc: IO_FPGA_ON_HDMI_LO:
+0x026ac9e4: HDMI.........
+0x026acb1c: HDMIRegWriteadd:%x data:%02x->%02x
+0x026acb74: HDMI_Reg Addr:%4x(h) Data:%4x(h)
+0x026acb98: *** HDMI_REG_READ ***
+0x026ace94: HDMI_CP_ON
