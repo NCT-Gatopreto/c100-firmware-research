@@ -979,6 +979,57 @@ estatica chega ate aqui; o resto so com teste controlado na camera (brick-risk).
 Resumo do eixo 4:2:2: **mais plausivel que 4K/120p (maquinaria + dado 4:2:2
 existem), mas e um projeto de firmware do zero + teste, nao um destravamento.**
 
+### 21. Integridade do update: checksum (keyless), NAO assinatura — e testes reais
+
+Investigacao do processo de atualizacao (para avaliar instalar mods). Firmware do
+XF205/C300 fora do repo; aqui so os achados da C100 II e os scripts.
+
+**21.1 — Teste real na camera (dados empiricos, nao so estatica).**
+- `.FIM` com bitrate alterado (versao NAO mudada) -> camera diz **"Firmware already
+  up to date"** (gate de versao bloqueia mesma versao; mas o arquivo foi LIDO ok).
+- `.FIM` com **versao subida** (1.0.5.1->1.0.5.2, 1 byte, corpo 100% oficial) ->
+  camera **aceita e inicia a instalacao**, mas **da erro durante o flash**.
+- Em ambos os casos a **camera continua 100% funcional** -> o updater **verifica
+  integridade e aborta com seguranca (NAO brica)**.
+
+**21.2 — O mecanismo e um CHECKSUM ADITIVO, nao assinatura.** `FUN_fc14a950`:
+soma de palavras de 32 bits (`for i: sum += word[i]`). A verificacao `FUN_fc14a96c`
+checa `stored == ~sum` (complemento) e imprime `VICP -> DUKE Signature CheckSum Err
+data %08x calc %08x` (compara guardado vs calculado = checksum, nao RSA). **Nao foi
+achada nenhuma assinatura criptografica.** Keyless -> **reproduzivel/recalculavel.**
+
+**21.3 — Estrutura do `.FIM` (parcial).** Header em texto claro `VKIX` + versao
+(`01 00 05 01 00 00 00 00`, lida direto do offset 7) + campo de 16 bytes (prov.
+checksum/hash do header). Corpo XOR 0x1040. O parser do update (`FUN_fc1721ba`) e
+**multi-componente**: processa **M3, VIC e R4** (sub-firmwares, cada um com
+Address + Size + checksum proprio) e envolve o coprocessador **VICP** (`SYS
+UPDATE_M3/VIC/R4 Address[0x%x] Size[%d]`).
+
+**21.4 — Veredito e o que falta.** A barreira critica ("e assinatura?") esta
+**respondida: NAO** - e so checksum keyless, logo firmware modificado **pode**
+ser tornado instalavel recalculando os checksums. POReM, o `.FIM` tem **multiplos
+checksums em camadas** (por componente + header), e reproduzir TODOS corretamente
+exige mapear a planta completa do container multi-componente. O checksum de header
+que bloqueou o `stock_v152` ainda **nao foi localizado com precisao**. Produzir um
+`.FIM` que instale de fato e um **projeto de RE continuado** (varios passos +
+ciclos de teste de flash, que falham com seguranca). Scripts: `patch_bitrate.py`,
+`reencrypt.py`, `ExtractVerify.java`, `ExtractChecksum.java`, `ExtractFimParser.java`.
+
+**21.5 — Tentativa de cracking do checksum de header (sem sucesso rapido).**
+Rastreio: as checagens pre-flight `FUN_fc0d806a`/`FUN_fc0d7f78` sao de ESTADO da
+camera (REC/PB/IDLE), nao integridade; a verificacao real esta no estagio
+VICP/bootloader (multi-processador), dificil de ligar por xref. Empirico: o header
+e `VKIX` + versao + **campo de 16 bytes de alta entropia** (c397b4ed1c713b58...),
+que NAO bate com MD5 nem com checksum aditivo das faixas obvias (corpo, arquivo
+todo, com/sem footer). O footer termina com estrutura `0000 8601 0400 0300 0000
+0001 f4ac6b80` (contadores + provavel checksum final), tambem sem match simples.
+Conclusao pratica: a validacao do `.FIM` e **em camadas e opaca** (prov. hash
+sobre faixa especifica + checksums por componente + verificacao no VICP). Crackear
+tudo para gerar um `.FIM` instalavel e um **esforco grande e incerto** (muitas
+horas de RE especializada + cripto-analise do formato + ciclos de teste). O marco
+"nao e assinatura, e keyless" permanece valido; o caminho ate um firmware
+instalavel esta aberto mas e longo.
+
 ## Nota de escopo: 4K e 4:2:2 (viabilidade)
 
 Pergunta adicional do dono do projeto: o sensor é Super35 ~4K mas a câmera
